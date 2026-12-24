@@ -7,73 +7,93 @@
   <script src="https://unpkg.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none; }
-    html, body { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #1a1c2c; color: #fff; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #11131f; color: #fff; }
 
-    /* ================= СТАРТОВЫЙ ЭКРАН (Как на 1-м фото) ================= */
+    /* Принудительный альбомный (горизонтальный) экран на вертикальном телефоне */
+    .game-viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #1a1c2c;
+    }
+
+    @media screen and (orientation: portrait) {
+      .game-viewport {
+        width: 100vh;
+        width: 100dvh;
+        height: 100vw;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
+    }
+
+    /* ================= СТАРТОВЫЙ ЭКРАН ================= */
     .start-screen {
-      position: fixed; inset: 0; z-index: 100;
+      position: absolute; inset: 0; z-index: 100;
       background: linear-gradient(180deg, #5685b5 0%, #98c5e9 65%, #e6f2fa 65%, #ffffff 100%);
-      background-image: url('start_bg.png'), linear-gradient(180deg, #5685b5 0%, #98c5e9 65%, #e6f2fa 65%, #ffffff 100%);
-      background-size: cover; background-position: center;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 16px 24px;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px 28px;
       cursor: pointer;
     }
     .start-screen.hidden { display: none; }
     .start-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2; }
     .game-logo {
-      font-size: 40px; font-weight: 900; color: #fff; letter-spacing: 1px;
+      font-size: 42px; font-weight: 900; color: #fff; letter-spacing: 1px;
       -webkit-text-stroke: 2px #4a3b69; text-shadow: 0 4px 0 #4a3b69, 0 0 15px rgba(255,255,255,0.8);
+      line-height: 1;
     }
-    .version-tag { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #000; }
+    .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #000; margin-bottom: 2px; }
     .restore-btn {
       background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px;
-      padding: 6px 14px; font-weight: 700; font-size: 13px;
+      padding: 5px 14px; font-weight: 700; font-size: 12px;
     }
     .start-portal {
-      position: absolute; left: 14%; top: 34%; width: 190px; height: 190px;
-      border-radius: 50%; border: 6px solid #5c6b9c; background: rgba(255,255,255,0.55);
+      position: absolute; left: 16%; top: 30%; width: 185px; height: 185px;
+      border-radius: 50%; border: 6px solid #5c6b9c; background: rgba(255,255,255,0.75);
       display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 2;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
-    .start-portal img { width: 145%; height: 145%; object-fit: contain; margin-top: 20px; }
+    .start-portal img { width: 118%; height: 118%; object-fit: contain; margin-top: 10px; }
     .tap-start {
-      z-index: 2; text-align: center; font-size: 32px; font-weight: 900; color: #fff;
+      z-index: 2; text-align: center; font-size: 28px; font-weight: 900; color: #fff;
       -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154;
-      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 10px;
+      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 4px;
     }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     /* ================= ОСНОВНОЙ ИНТЕРФЕЙС GACHA ================= */
     .app { display: flex; flex-direction: column; width: 100%; height: 100%; background: #fff; }
 
-    /* Верхняя панель статуса */
     .top-bar {
-      height: 38px; background: #4c568c; border-bottom: 2px solid #242947;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0;
+      height: 34px; background: #4c568c; border-bottom: 2px solid #242947;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; flex-shrink: 0;
     }
     .pill {
       background: #363e6b; border: 2px solid #242947; border-radius: 14px;
-      padding: 2px 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px;
+      padding: 1px 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px;
     }
     .psd-action {
       background: #4ade80; color: #052e16; border: 2px solid #14532d; border-radius: 8px;
-      padding: 3px 10px; font-size: 12px; font-weight: 900; cursor: pointer;
+      padding: 2px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
     .png-action {
       background: #facc15; color: #422006; border: 2px solid #713f12; border-radius: 8px;
-      padding: 3px 10px; font-size: 12px; font-weight: 900; cursor: pointer;
+      padding: 2px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
     }
 
-    /* Рабочая зона */
     .workspace { flex: 1; display: flex; overflow: hidden; min-height: 0; }
 
-    /* Левая панель: Character Slots (как на 2-м фото) */
     .left-slots {
-      width: 170px; background: #6b76b0; border-right: 2px solid #242947;
+      width: 165px; background: #6b76b0; border-right: 2px solid #242947;
       display: flex; flex-direction: column; padding: 4px; gap: 4px; flex-shrink: 0;
     }
     .section-header {
       background: #4c568c; border: 2px solid #242947; border-radius: 6px;
-      text-align: center; font-size: 12px; font-weight: 800; padding: 3px;
+      text-align: center; font-size: 11px; font-weight: 800; padding: 2px;
     }
     .slots-list {
       flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; overflow-y: auto; align-content: start;
@@ -84,131 +104,108 @@
     }
     .slot-item.active { background: #ff9ec7; border-color: #fff; }
     .slot-thumb {
-      width: 100%; height: 48px; background: #cbd5e1; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #334155; font-weight: 800;
+      width: 100%; height: 42px; background: #cbd5e1; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .slot-thumb img { width: 100%; height: 100%; object-fit: contain; }
     .slot-label {
-      width: 100%; background: #4c568c; color: #fff; font-size: 10px; font-weight: 700;
+      width: 100%; background: #4c568c; color: #fff; font-size: 9px; font-weight: 700;
       text-align: center; border-radius: 3px; margin-top: 2px; padding: 1px 0;
     }
     .slot-item.active .slot-label { background: #db2777; }
 
-    /* Центральная область персонажа */
     .center-stage {
       flex: 1; position: relative; background: #ffffff;
       display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0;
     }
     canvas#charCanvas { max-width: 96%; max-height: 96%; object-fit: contain; }
     .stage-tools {
-      position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 5px;
+      position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px;
     }
     .mini-btn {
-      width: 42px; height: 42px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
-      border-radius: 8px; font-size: 10px; font-weight: 800; display: flex; flex-direction: column;
+      width: 38px; height: 38px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
+      border-radius: 8px; font-size: 9px; font-weight: 800; display: flex; flex-direction: column;
       align-items: center; justify-content: center; cursor: pointer;
     }
-    .helper-banner {
-      position: absolute; bottom: 6px; left: 6px; right: 6px;
-      background: rgba(36, 41, 71, 0.9); color: #fde047; font-size: 10px;
-      padding: 4px 8px; border-radius: 6px; text-align: center; display: none;
-    }
 
-    /* Правая панель: Dress Up + Подменю с сеткой 5x4 */
     .right-panel {
-      width: 340px; background: #8e99d1; border-left: 2px solid #242947;
+      width: 320px; background: #8e99d1; border-left: 2px solid #242947;
       display: flex; flex-direction: column; flex-shrink: 0; position: relative;
     }
-
-    /* Главное меню Dress Up (кнопки Presets, Body, Hair, Face, Clothes, Other) */
     .dressup-main {
-      flex: 1; display: flex; flex-direction: column; padding: 6px; gap: 6px;
+      flex: 1; display: flex; flex-direction: column; padding: 5px; gap: 5px;
     }
     .dressup-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex: 1;
     }
     .cat-card {
       background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 13px; cursor: pointer; gap: 4px;
+      font-weight: 800; font-size: 12px; cursor: pointer; gap: 2px;
     }
     .cat-card:active { background: #ff9ec7; }
-    .cat-icon { font-size: 24px; }
+    .cat-icon { font-size: 20px; }
 
-    /* Подменю выбора деталей 5x4 (как на 3–10 фото) */
     .sub-drawer {
       position: absolute; inset: 0; background: #9aa5db; display: none; flex-direction: column; z-index: 10;
     }
     .sub-drawer.open { display: flex; }
     .drawer-header {
-      height: 36px; background: #7783ba; border-bottom: 2px solid #242947;
+      height: 30px; background: #7783ba; border-bottom: 2px solid #242947;
       display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
     }
-    .drawer-title { font-size: 14px; font-weight: 800; color: #1e293b; }
+    .drawer-title { font-size: 12px; font-weight: 800; color: #1e293b; }
     .close-drawer {
-      width: 36px; height: 26px; background: #cbd5e1; color: #1e293b; border: 2px solid #242947;
-      border-radius: 6px; font-weight: 900; cursor: pointer;
+      width: 32px; height: 22px; background: #cbd5e1; color: #1e293b; border: 2px solid #242947;
+      border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;
     }
 
-    /* Сетка 5 колонок x 4 ряда (точь-в-точь как в Gacha Life) */
     .grid-5x4 {
-      flex: 1; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr);
-      gap: 4px; background: #6b76b0;
+      flex: 1; padding: 4px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr);
+      gap: 3px; background: #6b76b0;
     }
     .part-cell {
       background: linear-gradient(180deg, #b8c2eb 0%, #838ec4 100%);
-      border: 2px solid #242947; border-radius: 6px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; position: relative; overflow: hidden; font-size: 10px; font-weight: 800; color: #1e293b;
+      border: 2px solid #242947; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; overflow: hidden; font-size: 9px; font-weight: 800; color: #1e293b;
     }
     .part-cell.selected { border-color: #fde047; box-shadow: inset 0 0 0 2px #fde047; background: #a5b4fc; }
     .part-cell img { width: 92%; height: 92%; object-fit: contain; }
 
-    /* Пагинация < Page 1/11 > */
     .pagination-bar {
-      height: 38px; background: #8e99d1; border-top: 2px solid #242947;
-      display: flex; align-items: center; justify-content: space-between; padding: 3px 8px;
+      height: 32px; background: #8e99d1; border-top: 2px solid #242947;
+      display: flex; align-items: center; justify-content: space-between; padding: 2px 8px;
     }
     .page-arrow {
-      width: 64px; height: 28px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
-      border-radius: 8px; font-size: 16px; font-weight: 900; cursor: pointer;
+      width: 56px; height: 24px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
+      border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer;
     }
-    .page-info { font-size: 12px; font-weight: 900; color: #1e293b; text-align: center; line-height: 1.1; }
+    .page-info { font-size: 10px; font-weight: 900; color: #1e293b; text-align: center; line-height: 1.05; }
 
-    /* Нижние вкладки подменю (Rear, Back, Front, Ponytail и т.д.) */
     .sub-tabs {
-      height: 36px; background: #7783ba; border-top: 2px solid #242947;
-      display: flex; gap: 3px; padding: 3px;
+      height: 30px; background: #7783ba; border-top: 2px solid #242947;
+      display: flex; gap: 3px; padding: 2px;
     }
     .sub-tab {
-      flex: 1; background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 6px;
-      font-size: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      flex: 1; background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 5px;
+      font-size: 9px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .sub-tab.active { background: #ff9ec7; color: #2b1024; }
 
-    /* Нижняя главная панель навигации (Home, Studio, Gacha...) */
     .bottom-nav {
-      height: 44px; background: #5a659c; border-top: 2px solid #242947;
-      display: flex; gap: 4px; padding: 4px 6px; flex-shrink: 0;
+      height: 38px; background: #5a659c; border-top: 2px solid #242947;
+      display: flex; gap: 4px; padding: 3px 6px; flex-shrink: 0;
     }
     .nav-item {
       flex: 1; background: #8e99d1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
-      font-weight: 800; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+      font-weight: 800; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
     }
     .nav-item.active { background: #e2e8f0; }
-
-    /* Адаптив для узкого экрана телефона */
-    @media (max-width: 720px) {
-      .left-slots { width: 92px; }
-      .slots-list { grid-template-columns: 1fr; }
-      .right-panel { width: 225px; }
-      .game-logo { font-size: 28px; }
-      .start-portal { width: 140px; height: 140px; left: 10%; top: 38%; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- 1. СТАРТОВЫЙ ЭКРАН (Как на первом фото) -->
+<div class="game-viewport">
   <div class="start-screen" id="startScreen" onclick="enterGame()">
     <div class="start-top">
       <div>
@@ -219,13 +216,12 @@
     </div>
 
     <div class="start-portal">
-      <img src="hero_full.png" alt="Alisa" onerror="this.style.display='none'" />
+      <img id="portalHeroImg" alt="Мимика" />
     </div>
 
     <div class="tap-start">Tap Screen to Start!</div>
   </div>
 
-  <!-- 2. ОСНОВНОЙ ЭКРАН РЕДАКТОРА -->
   <div class="app">
     <div class="top-bar">
       <div class="pill">🐾 Гача Мими • Lv.2</div>
@@ -236,23 +232,19 @@
     </div>
 
     <div class="workspace">
-      <!-- Левая колонка: Character Slots -->
       <div class="left-slots">
         <div class="section-header">Character Slots</div>
         <div class="slots-list" id="slotsList"></div>
       </div>
 
-      <!-- Центр: Персонаж -->
       <div class="center-stage">
         <div class="stage-tools">
           <button class="mini-btn" onclick="cycleBg()">🖼️<br>BG</button>
           <button class="mini-btn" onclick="resetSlot()">🔄<br>Reset</button>
         </div>
         <canvas id="charCanvas" width="1000" height="1000"></canvas>
-        <div class="helper-banner" id="helperBanner"></div>
       </div>
 
-      <!-- Правая колонка: Dress Up -->
       <div class="right-panel">
         <div class="dressup-main">
           <div class="section-header">Dress Up</div>
@@ -266,7 +258,6 @@
           </div>
         </div>
 
-        <!-- Выдвижное окно с сеткой 5x4 и страницами (как на фото 3-10) -->
         <div class="sub-drawer" id="subDrawer">
           <div class="drawer-header">
             <span class="drawer-title" id="drawerTitle">Hairstyle - Rear Hair</span>
@@ -283,31 +274,32 @@
       </div>
     </div>
 
-    <!-- Нижняя панель навигации -->
     <div class="bottom-nav">
       <button class="nav-item" onclick="showStart()">🏠 Home</button>
       <button class="nav-item active" onclick="closeDrawer()">👕 Dress Up</button>
       <button class="nav-item" onclick="toggleStudioMode()">🎬 Studio</button>
     </div>
   </div>
+</div>
 
 <script>
-  // Количество страниц как на твоих скриншотах
+  const HERO_URL = encodeURIComponent("Мимика_20261224151837.png");
+  document.getElementById("portalHeroImg").src = HERO_URL;
+
   const categoryConfig = {
-    "Presets":    { title: "Presets",              pages: 52, key: "preset",    prefix: "preset",    tabs: ["Presets"] },
-    "Body":       { title: "Body & Pose",          pages: 5,  key: "body",      prefix: "body",      tabs: ["Body"] },
-    "Rear Hair":  { title: "Hairstyle - Rear Hair",pages: 11, key: "rearHair",  prefix: "rear",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Back Hair":  { title: "Hairstyle - Back Hair",pages: 5,  key: "backHair",  prefix: "back",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Front Hair": { title: "Hairstyle - Front Hair",pages: 14,key: "frontHair", prefix: "front",     tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Ponytail":   { title: "Hairstyle - Ponytail", pages: 4,  key: "ponytail",  prefix: "pony",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Face":       { title: "Face & Eyes",          pages: 10, key: "face",      prefix: "face",      tabs: ["Face"] },
-    "Clothes":    { title: "Clothes",              pages: 12, key: "clothes",   prefix: "clothes",   tabs: ["Clothes"] },
-    "Other":      { title: "Other & Ears",         pages: 8,  key: "other",     prefix: "other",     tabs: ["Other"] }
+    "Presets":    { title: "Presets",               pages: 52, key: "preset",    prefix: "preset",  tabs: ["Presets"] },
+    "Body":       { title: "Body & Pose",           pages: 5,  key: "body",      prefix: "body",    tabs: ["Body"] },
+    "Rear Hair":  { title: "Hairstyle - Rear Hair", pages: 11, key: "rearHair",  prefix: "rear",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Back Hair":  { title: "Hairstyle - Back Hair", pages: 5,  key: "backHair",  prefix: "back",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Front Hair": { title: "Hairstyle - Front Hair",pages: 14, key: "frontHair", prefix: "front",   tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Ponytail":   { title: "Hairstyle - Ponytail",  pages: 4,  key: "ponytail",  prefix: "pony",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Face":       { title: "Face & Eyes",           pages: 10, key: "face",      prefix: "face",    tabs: ["Face"] },
+    "Clothes":    { title: "Clothes",               pages: 12, key: "clothes",   prefix: "clothes", tabs: ["Clothes"] },
+    "Other":      { title: "Other & Ears",          pages: 8,  key: "other",     prefix: "other",   tabs: ["Other"] }
   };
 
-  // Слоты персонажей (как на 2-м фото: Casper, Alisa...)
   const defaultSlot = () => ({
-    name: "Alisa",
+    name: "Мимика",
     rearHair: 1,
     backHair: 1,
     body: 1,
@@ -320,7 +312,7 @@
 
   let slots = [
     { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Alisa" },
+    { ...defaultSlot(), name: "Мимика" },
     { ...defaultSlot(), name: "Casper" },
     { ...defaultSlot(), name: "Casper" },
     { ...defaultSlot(), name: "Casper" },
@@ -329,7 +321,7 @@
     { ...defaultSlot(), name: "Casper" }
   ];
 
-  let activeSlotIdx = 1; // Выбрана Alisa
+  let activeSlotIdx = 1;
   let currentCat = "Rear Hair";
   let currentPage = 1;
   let bgIndex = 0;
@@ -357,7 +349,6 @@
     cycleBg();
   }
 
-  // Загрузка картинок из папки assets/
   function getImg(path) {
     return new Promise(resolve => {
       if (!path) return resolve(null);
@@ -370,13 +361,11 @@
     });
   }
 
-  // Отрисовка персонажа по слоям
   async function renderCharacter() {
     const canvas = document.getElementById("charCanvas");
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, 1000, 1000);
 
-    // Фон
     if (backgrounds[bgIndex] !== "#ffffff") {
       ctx.fillStyle = backgrounds[bgIndex];
       ctx.fillRect(0, 0, 1000, 1000);
@@ -403,24 +392,14 @@
       }
     }
 
-    // Если слои ещё не загружены в папку assets/, показываем hero_full.png или подсказку
-    const banner = document.getElementById("helperBanner");
     if (!drawnAny) {
-      const fallback = await getImg("hero_full.png");
+      const fallback = await getImg(HERO_URL);
       if (fallback) {
         ctx.drawImage(fallback, 0, 0, 1000, 1000);
-        banner.style.display = "block";
-        banner.textContent = "Сейчас показана hero_full.png. Загрузи слои в assets/ (front_1.png, rear_1.png и др.) для кастомизации!";
-      } else {
-        banner.style.display = "block";
-        banner.textContent = "Загрузи в GitHub файлы hero_full.png или слои в папку assets/ из ibisPaint X";
       }
-    } else {
-      banner.style.display = "none";
     }
   }
 
-  // Слоты слева
   function renderSlots() {
     const list = document.getElementById("slotsList");
     list.innerHTML = "";
@@ -429,7 +408,7 @@
       div.className = "slot-item" + (idx === activeSlotIdx ? " active" : "");
       div.innerHTML = `
         <div class="slot-thumb">
-          <img src="hero_full.png" onerror="this.style.display='none'" />
+          <img src="${HERO_URL}" onerror="this.style.display='none'" />
         </div>
         <div class="slot-label">${slot.name}</div>
       `;
@@ -443,7 +422,6 @@
     });
   }
 
-  // Открыть подменю с сеткой 5x4
   function openDrawer(cat) {
     currentCat = cat;
     currentPage = 1;
@@ -468,7 +446,6 @@
     document.getElementById("drawerTitle").textContent = cfg.title;
     document.getElementById("pageInfo").innerHTML = `Page<br>${currentPage}/${cfg.pages}`;
 
-    // Нижние подвкладки (Rear Hair, Back Hair, Front Hair, Ponytail)
     const tabsBox = document.getElementById("subTabs");
     tabsBox.innerHTML = "";
     cfg.tabs.forEach(tabName => {
@@ -489,7 +466,7 @@
     const startIdx = (currentPage - 1) * 20;
 
     for (let i = 0; i < 20; i++) {
-      const itemId = startIdx + i; // 0 = пусто (как первая ячейка в Gacha Life)
+      const itemId = startIdx + i;
       const cell = document.createElement("div");
       const isSelected = slots[activeSlotIdx][cfg.key] === itemId;
       cell.className = "part-cell" + (isSelected ? " selected" : "");
@@ -510,7 +487,6 @@
     }
   }
 
-  // Экспорт в PNG
   function exportPNG() {
     const canvas = document.getElementById("charCanvas");
     const link = document.createElement("a");
@@ -519,7 +495,6 @@
     link.click();
   }
 
-  // Экспорт в многослойный PSD для ibisPaint X
   async function exportPSD() {
     if (!window.agPsd) {
       alert("Библиотека PSD загружается, нажми ещё раз через 2 секунды!");
@@ -548,8 +523,13 @@
     }
 
     if (children.length === 0) {
-      alert("Сначала загрузи прозрачные слои PNG в папку assets/ на GitHub!");
-      return;
+      const hero = await getImg(HERO_URL);
+      if (hero) {
+        const c = document.createElement("canvas");
+        c.width = 1000; c.height = 1000;
+        c.getContext("2d").drawImage(hero, 0, 0, 1000, 1000);
+        children.push({ name: "Мимика", canvas: c });
+      }
     }
 
     const buffer = agPsd.writePsd({ width: 1000, height: 1000, children });
