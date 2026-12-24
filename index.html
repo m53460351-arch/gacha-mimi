@@ -6,309 +6,111 @@
   <title>Гача Мими</title>
   <script src="https://unpkg.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', sans-serif; -webkit-user-select: none; user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #11131f; color: #fff; }
-
-    /* Альбомный (горизонтальный) режим на телефоне */
-    .game-viewport {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: #1a1c2c;
-    }
-
+    .game-viewport { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; background: #1a1c2c; }
     @media screen and (orientation: portrait) {
-      .game-viewport {
-        width: 100vh;
-        width: 100dvh;
-        height: 100vw;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(90deg);
-        transform-origin: center center;
-      }
+      .game-viewport { width: 100vh; width: 100dvh; height: 100vw; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(90deg); transform-origin: center center; }
     }
-
-    /* ================= ЗИМНИЙ СТАРТОВЫЙ ЭКРАН (Как на фото, без чужих героев) ================= */
-    .start-screen {
-      position: absolute; inset: 0; z-index: 100;
-      background: linear-gradient(180deg, #5484b4 0%, #86b8e0 55%, #cce5f6 78%, #eef7fc 100%);
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px 28px;
-      cursor: pointer; overflow: hidden;
-    }
+    .start-screen { position: absolute; inset: 0; z-index: 100; background: linear-gradient(180deg, #5484b4 0%, #86b8e0 55%, #cce5f6 78%, #eef7fc 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 14px 28px; cursor: pointer; overflow: hidden; }
     .start-screen.hidden { display: none; }
-
-    /* Векторный зимний фон с ёлкой, сугробами и порталом с силуэтами города */
-    .winter-bg-svg {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
-    }
-
+    .winter-bg-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     .start-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 3; }
-    .game-logo {
-      font-size: 44px; font-weight: 900; color: #fff; letter-spacing: 1px;
-      -webkit-text-stroke: 2.5px #574578; text-shadow: 0 4px 0 #574578, 0 0 18px rgba(255,255,255,0.9);
-      line-height: 1;
-    }
-    .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #1e293b; margin-bottom: 2px; }
-    .restore-btn {
-      background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px;
-      padding: 5px 14px; font-weight: 700; font-size: 12px; box-shadow: 0 2px 0 #334155;
-    }
-
-    /* Круглый портал с Мимикой */
-    .start-portal {
-      position: absolute; left: 16%; top: 27%; width: 205px; height: 205px;
-      border-radius: 50%; border: 6px solid #596996;
-      background: linear-gradient(180deg, #a7d0f0 0%, #dceefa 65%, #e8f4fc 100%);
-      display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 3;
-      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.25);
-    }
-    .start-portal img {
-      position: relative; z-index: 2; width: 108%; height: 108%; object-fit: contain; margin-top: 12px;
-    }
-
-    .tap-start {
-      z-index: 3; text-align: center; font-size: 30px; font-weight: 900; color: #fff;
-      -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154, 0 0 12px rgba(255,255,255,0.8);
-      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 6px;
-    }
-    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-
-    /* ================= ОСНОВНОЙ ИНТЕРФЕЙС GACHA ================= */
+    .game-logo { font-size: 42px; font-weight: 900; color: #fff; -webkit-text-stroke: 2px #574578; text-shadow: 0 4px 0 #574578; line-height: 1; }
+    .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #1e293b; }
+    .restore-btn { background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px; padding: 5px 14px; font-weight: 700; font-size: 12px; }
+    .start-portal { position: absolute; left: 16%; top: 27%; width: 195px; height: 195px; border-radius: 50%; border: 6px solid #596996; background: #d5eaf7; display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 3; }
+    .start-portal img { position: relative; z-index: 2; width: 108%; height: 108%; object-fit: contain; margin-top: 12px; }
+    .tap-start { z-index: 3; text-align: center; font-size: 28px; font-weight: 900; color: #fff; -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154; }
     .app { display: flex; flex-direction: column; width: 100%; height: 100%; background: #fff; }
-
-    .top-bar {
-      height: 34px; background: #4c568c; border-bottom: 2px solid #242947;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 10px; flex-shrink: 0;
-    }
-    .pill {
-      background: #363e6b; border: 2px solid #242947; border-radius: 14px;
-      padding: 1px 10px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px;
-    }
-    .psd-action {
-      background: #4ade80; color: #052e16; border: 2px solid #14532d; border-radius: 8px;
-      padding: 2px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
-    .png-action {
-      background: #facc15; color: #422006; border: 2px solid #713f12; border-radius: 8px;
-      padding: 2px 10px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
-
+    .top-bar { height: 34px; background: #4c568c; border-bottom: 2px solid #242947; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
+    .pill { background: #363e6b; border: 2px solid #242947; border-radius: 14px; padding: 1px 8px; font-size: 11px; font-weight: 800; }
+    .color-bar { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; }
+    .color-bar input[type="color"] { width: 20px; height: 20px; border: 1px solid #fff; border-radius: 4px; background: none; }
+    .psd-action { background: #4ade80; color: #052e16; border: 2px solid #14532d; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 900; }
+    .png-action { background: #facc15; color: #422006; border: 2px solid #713f12; border-radius: 8px; padding: 2px 8px; font-size: 11px; font-weight: 900; }
     .workspace { flex: 1; display: flex; overflow: hidden; min-height: 0; }
-
-    .left-slots {
-      width: 165px; background: #6b76b0; border-right: 2px solid #242947;
-      display: flex; flex-direction: column; padding: 4px; gap: 4px; flex-shrink: 0;
-    }
-    .section-header {
-      background: #4c568c; border: 2px solid #242947; border-radius: 6px;
-      text-align: center; font-size: 11px; font-weight: 800; padding: 2px;
-    }
-    .slots-list {
-      flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; overflow-y: auto; align-content: start;
-    }
-    .slot-item {
-      background: #8e99d1; border: 2px solid #242947; border-radius: 6px; padding: 2px;
-      display: flex; flex-direction: column; align-items: center; cursor: pointer;
-    }
+    .left-slots { width: 150px; background: #6b76b0; border-right: 2px solid #242947; display: flex; flex-direction: column; padding: 4px; gap: 4px; flex-shrink: 0; }
+    .section-header { background: #4c568c; border: 2px solid #242947; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 800; padding: 2px; }
+    .slots-list { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; overflow-y: auto; align-content: start; }
+    .slot-item { background: #8e99d1; border: 2px solid #242947; border-radius: 6px; padding: 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
     .slot-item.active { background: #ff9ec7; border-color: #fff; }
-    .slot-thumb {
-      width: 100%; height: 42px; background: #cbd5e1; border-radius: 4px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-      font-size: 16px; color: #64748b; font-weight: 900;
-    }
+    .slot-thumb { width: 100%; height: 38px; background: #cbd5e1; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 14px; color: #475569; font-weight: 900; }
     .slot-thumb img { width: 100%; height: 100%; object-fit: contain; }
-    .slot-label {
-      width: 100%; background: #4c568c; color: #fff; font-size: 9px; font-weight: 700;
-      text-align: center; border-radius: 3px; margin-top: 2px; padding: 1px 0;
-    }
+    .slot-label { width: 100%; background: #4c568c; color: #fff; font-size: 8px; font-weight: 700; text-align: center; border-radius: 3px; margin-top: 2px; padding: 1px 0; overflow: hidden; white-space: nowrap; }
     .slot-item.active .slot-label { background: #db2777; }
-
-    .center-stage {
-      flex: 1; position: relative; background: #ffffff;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0;
-    }
-    canvas#charCanvas { max-width: 96%; max-height: 96%; object-fit: contain; }
-    .stage-tools {
-      position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px;
-    }
-    .mini-btn {
-      width: 38px; height: 38px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
-      border-radius: 8px; font-size: 9px; font-weight: 800; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; cursor: pointer;
-    }
-
-    .right-panel {
-      width: 320px; background: #8e99d1; border-left: 2px solid #242947;
-      display: flex; flex-direction: column; flex-shrink: 0; position: relative;
-    }
-    .dressup-main {
-      flex: 1; display: flex; flex-direction: column; padding: 5px; gap: 5px;
-    }
-    .dressup-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex: 1;
-    }
-    .cat-card {
-      background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 12px; cursor: pointer; gap: 2px;
-    }
-    .cat-card:active { background: #ff9ec7; }
+    .center-stage { flex: 1; position: relative; background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; }
+    canvas#charCanvas { max-width: 96%; max-height: 96%; object-fit: contain; transition: transform 0.15s; }
+    .stage-top-tools { position: absolute; left: 6px; top: 6px; display: flex; gap: 4px; z-index: 5; }
+    .mini-btn { width: 30px; height: 26px; background: #e2e8f0; color: #1e293b; border: 2px solid #4c568c; border-radius: 6px; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .right-panel { width: 340px; background: #8e99d1; border-left: 2px solid #242947; display: flex; flex-direction: column; flex-shrink: 0; position: relative; }
+    .dressup-main { flex: 1; display: flex; flex-direction: column; padding: 5px; gap: 5px; }
+    .dressup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; flex: 1; }
+    .cat-card { background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; cursor: pointer; gap: 2px; }
     .cat-icon { font-size: 20px; }
-
-    .sub-drawer {
-      position: absolute; inset: 0; background: #9aa5db; display: none; flex-direction: column; z-index: 10;
-    }
+    .sub-drawer { position: absolute; inset: 0; background: #9aa5db; display: none; flex-direction: column; z-index: 10; }
     .sub-drawer.open { display: flex; }
-    .drawer-header {
-      height: 30px; background: #7783ba; border-bottom: 2px solid #242947;
-      display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
-    }
-    .drawer-title { font-size: 12px; font-weight: 800; color: #1e293b; }
-    .close-drawer {
-      width: 32px; height: 22px; background: #cbd5e1; color: #1e293b; border: 2px solid #242947;
-      border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;
-    }
-
-    .grid-5x4 {
-      flex: 1; padding: 4px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr);
-      gap: 3px; background: #6b76b0;
-    }
-    .part-cell {
-      background: linear-gradient(180deg, #b8c2eb 0%, #838ec4 100%);
-      border: 2px solid #242947; border-radius: 5px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; position: relative; overflow: hidden; font-size: 9px; font-weight: 800; color: #1e293b;
-    }
+    .drawer-header { height: 28px; background: #8e99d1; border-bottom: 2px solid #4c568c; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+    .drawer-title { flex: 1; text-align: center; background: #b4bee8; border: 2px solid #5a659c; border-radius: 10px; font-size: 11px; font-weight: 800; color: #2b3154; padding: 1px 6px; margin-right: 6px; }
+    .close-drawer { width: 34px; height: 22px; background: #cbd5e1; color: #1e293b; border: 2px solid #334155; border-radius: 6px; font-weight: 900; font-size: 12px; }
+    .grid-5x4 { flex: 1; padding: 4px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: 3px; background: #6b76b0; }
+    .part-cell { background: linear-gradient(180deg, #b8c2eb 0%, #7d89c2 100%); border: 2px solid #242947; border-radius: 5px; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
     .part-cell.selected { border-color: #fde047; box-shadow: inset 0 0 0 2px #fde047; background: #a5b4fc; }
-    .part-cell img { width: 92%; height: 92%; object-fit: contain; }
-
-    .pagination-bar {
-      height: 32px; background: #8e99d1; border-top: 2px solid #242947;
-      display: flex; align-items: center; justify-content: space-between; padding: 2px 8px;
-    }
-    .page-arrow {
-      width: 56px; height: 24px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
-      border-radius: 6px; font-size: 14px; font-weight: 900; cursor: pointer;
-    }
-    .page-info { font-size: 10px; font-weight: 900; color: #1e293b; text-align: center; line-height: 1.05; }
-
-    .sub-tabs {
-      height: 30px; background: #7783ba; border-top: 2px solid #242947;
-      display: flex; gap: 3px; padding: 2px;
-    }
-    .sub-tab {
-      flex: 1; background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 5px;
-      font-size: 9px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    }
+    .part-cell img { width: 95%; height: 95%; object-fit: contain; pointer-events: none; }
+    .pagination-bar { height: 30px; background: #9aa5db; border-top: 2px solid #4c568c; display: flex; align-items: center; justify-content: space-between; padding: 2px 10px; }
+    .page-arrow { width: 64px; height: 22px; background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 8px; font-size: 14px; font-weight: 900; }
+    .page-info { font-size: 10px; font-weight: 900; color: #2b3154; text-align: center; line-height: 1.05; }
+    .sub-tabs { height: 26px; background: #7783ba; border-top: 2px solid #242947; display: flex; gap: 3px; padding: 2px; }
+    .sub-tab { flex: 1; background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 5px; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
     .sub-tab.active { background: #ff9ec7; color: #2b1024; }
-
-    .bottom-nav {
-      height: 38px; background: #5a659c; border-top: 2px solid #242947;
-      display: flex; gap: 4px; padding: 3px 6px; flex-shrink: 0;
-    }
-    .nav-item {
-      flex: 1; background: #8e99d1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
-      font-weight: 800; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
-    }
+    .bottom-nav { height: 34px; background: #5a659c; border-top: 2px solid #242947; display: flex; gap: 4px; padding: 3px 6px; flex-shrink: 0; }
+    .nav-item { flex: 1; background: #8e99d1; color: #1e293b; border: 2px solid #242947; border-radius: 8px; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; gap: 4px; }
     .nav-item.active { background: #e2e8f0; }
   </style>
 </head>
 <body>
-
 <div class="game-viewport">
-  <!-- 1. ЗИМНИЙ СТАРТОВЫЙ ЭКРАН (Срисованный фон без чужих персонажей) -->
   <div class="start-screen" id="startScreen" onclick="enterGame()">
     <svg class="winter-bg-svg" viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice">
-      <!-- Мягкие снежные блики в небе -->
-      <circle cx="120" cy="80" r="95" fill="#ffffff" opacity="0.14"/>
-      <circle cx="480" cy="60" r="110" fill="#ffffff" opacity="0.16"/>
-      <circle cx="790" cy="110" r="120" fill="#ffffff" opacity="0.14"/>
-      <circle cx="310" cy="180" r="70" fill="#ffffff" opacity="0.12"/>
-      
-      <!-- Снежинки -->
-      <circle cx="90" cy="150" r="4" fill="#fff" opacity="0.85"/>
-      <circle cx="210" cy="65" r="3.5" fill="#fff" opacity="0.8"/>
-      <circle cx="430" cy="140" r="5" fill="#fff" opacity="0.9"/>
-      <circle cx="560" cy="95" r="4" fill="#fff" opacity="0.85"/>
-      <circle cx="720" cy="70" r="4.5" fill="#fff" opacity="0.9"/>
-      <circle cx="840" cy="210" r="4" fill="#fff" opacity="0.8"/>
-      <circle cx="650" cy="240" r="3.5" fill="#fff" opacity="0.8"/>
-
-      <!-- Задние снежные холмы и деревья -->
+      <circle cx="120" cy="80" r="95" fill="#fff" opacity="0.15"/>
+      <circle cx="480" cy="60" r="110" fill="#fff" opacity="0.15"/>
       <ellipse cx="180" cy="340" rx="280" ry="90" fill="#b7d8f0"/>
       <ellipse cx="720" cy="330" rx="320" ry="100" fill="#a8cde8"/>
-
-      <!-- Наряженная новогодняя ёлка на фоне слева-вверху от портала -->
       <g transform="translate(310, 45)">
-        <polygon points="80,0 25,85 135,85" fill="#5b8b87" opacity="0.7"/>
-        <polygon points="80,45 10,145 150,145" fill="#4f7d79" opacity="0.75"/>
-        <polygon points="80,95 -10,210 170,210" fill="#446f6b" opacity="0.8"/>
-        <!-- Гирлянды и огоньки -->
-        <path d="M45,75 Q80,95 115,75" fill="none" stroke="#fef08a" stroke-width="3" opacity="0.8"/>
-        <path d="M25,130 Q80,155 135,130" fill="none" stroke="#fbcfe8" stroke-width="3" opacity="0.8"/>
-        <circle cx="65" cy="65" r="4" fill="#fde047"/>
-        <circle cx="98" cy="78" r="4" fill="#f472b6"/>
-        <circle cx="50" cy="120" r="5" fill="#38bdf8"/>
-        <circle cx="110" cy="125" r="5" fill="#fde047"/>
-        <circle cx="80" cy="160" r="5" fill="#fb7185"/>
+        <polygon points="80,0 25,85 135,85" fill="#5b8b87" opacity="0.75"/>
+        <polygon points="80,45 10,145 150,145" fill="#4f7d79" opacity="0.8"/>
+        <polygon points="80,95 -10,210 170,210" fill="#446f6b" opacity="0.85"/>
+        <circle cx="65" cy="65" r="4" fill="#fde047"/><circle cx="98" cy="78" r="4" fill="#f472b6"/><circle cx="50" cy="120" r="5" fill="#38bdf8"/>
       </g>
-
-      <!-- Силуэты домиков и ёлок вокруг круглого портала -->
       <g transform="translate(245, 222)" fill="#596996">
-        <circle cx="0" cy="0" r="108" fill="none" stroke="#596996" stroke-width="10"/>
-        <!-- Домики и башенки по дуге -->
-        <rect x="-112" y="-35" width="18" height="35" transform="rotate(-18 -103 -17)"/>
-        <polygon points="-115,-35 -103,-52 -91,-35" transform="rotate(-18 -103 -35)"/>
-        <rect x="-92" y="-75" width="22" height="40" transform="rotate(-35 -81 -55)"/>
-        <rect x="-55" y="-110" width="20" height="35" transform="rotate(-18 -45 -92)"/>
-        <polygon points="-58,-110 -45,-128 -32,-110" transform="rotate(-18 -45 -110)"/>
-        <polygon points="-10,-105 0,-132 10,-105"/>
-        <polygon points="15,-102 26,-126 36,-100"/>
-        <rect x="48" y="-105" width="18" height="32" transform="rotate(22 57 -89)"/>
-        <polygon points="75,-82 88,-104 98,-76"/>
+        <circle cx="0" cy="0" r="105" fill="none" stroke="#596996" stroke-width="10"/>
+        <rect x="-110" y="-35" width="18" height="35" transform="rotate(-18 -103 -17)"/>
+        <rect x="-55" y="-108" width="20" height="35" transform="rotate(-18 -45 -92)"/>
+        <polygon points="-10,-102 0,-130 10,-102"/>
+        <polygon points="15,-100 26,-124 36,-98"/>
       </g>
-
-      <!-- Передние белые сугробы -->
       <path d="M0,330 Q260,295 520,335 T900,315 L900,450 L0,450 Z" fill="#e8f4fc"/>
       <path d="M0,365 Q340,340 640,375 T900,355 L900,450 L0,450 Z" fill="#ffffff"/>
     </svg>
-
     <div class="start-top">
-      <div>
-        <div class="version-tag">v.1.0 • Гача Мими</div>
-        <div class="game-logo">Гача Мими</div>
-      </div>
+      <div><div class="version-tag">v.1.0 • Гача Мими</div><div class="game-logo">Гача Мими</div></div>
       <div class="restore-btn">Restore Data</div>
     </div>
-
-    <!-- Круглый портал с фонтаном и твоей Мимикой -->
-    <div class="start-portal">
-      <svg viewBox="0 0 200 200" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;">
-        <rect x="0" y="135" width="200" height="65" fill="#d5eaf7"/>
-        <!-- Фонтан на заднем плане портала -->
-        <g transform="translate(115, 78)" fill="#b8d8ee" opacity="0.85">
-          <ellipse cx="35" cy="58" rx="34" ry="8"/>
-          <rect x="29" y="25" width="12" height="33"/>
-          <ellipse cx="35" cy="25" rx="22" ry="6"/>
-          <path d="M35,20 Q20,5 12,24 M35,20 Q50,5 58,24" fill="none" stroke="#ffffff" stroke-width="2.5"/>
-        </g>
-      </svg>
-      <img id="portalHeroImg" alt="Мимика" />
-    </div>
-
+    <div class="start-portal"><img id="portalHeroImg" alt="Мимика" /></div>
     <div class="tap-start">Tap Screen to Start!</div>
   </div>
 
-  <!-- 2. ОСНОВНОЙ ЭКРАН РЕДАКТОРА -->
   <div class="app">
     <div class="top-bar">
-      <div class="pill">🐾 Гача Мими • Lv.2</div>
-      <div style="display:flex; gap:6px;">
+      <div class="pill">🐾 Гача Мими</div>
+      <div class="color-bar">
+        <span>Волосы</span><input type="color" id="hairColorPicker" value="#24f5dc" onchange="changeColor('hairColor', this.value)" />
+        <span>Одежда</span><input type="color" id="shirtColorPicker" value="#3b3b40" onchange="changeColor('shirtColor', this.value)" />
+        <span>Глаза</span><input type="color" id="eyeColorPicker" value="#4ade80" onchange="changeColor('eyeColor', this.value)" />
+      </div>
+      <div style="display:flex; gap:5px;">
         <button class="png-action" onclick="exportPNG()">📷 PNG</button>
-        <button class="psd-action" onclick="exportPSD()">🎨 PSD (ibis)</button>
+        <button class="psd-action" onclick="exportPSD()">🎨 PSD</button>
       </div>
     </div>
 
@@ -319,9 +121,11 @@
       </div>
 
       <div class="center-stage">
-        <div class="stage-tools">
-          <button class="mini-btn" onclick="cycleBg()">🖼️<br>BG</button>
-          <button class="mini-btn" onclick="resetSlot()">🔄<br>Reset</button>
+        <div class="stage-top-tools">
+          <button class="mini-btn" onclick="resetSlot()">#</button>
+          <button class="mini-btn" onclick="cycleBg()">🖼️</button>
+          <button class="mini-btn" onclick="toggleZoom()">🔍</button>
+          <button class="mini-btn" onclick="toggleOriginalMimi()">👁️</button>
         </div>
         <canvas id="charCanvas" width="1000" height="1000"></canvas>
       </div>
@@ -330,18 +134,18 @@
         <div class="dressup-main">
           <div class="section-header">Dress Up</div>
           <div class="dressup-grid">
-            <div class="cat-card" onclick="openDrawer('Presets')"><span class="cat-icon">🧍</span>Presets</div>
-            <div class="cat-card" onclick="openDrawer('Body')"><span class="cat-icon">💪</span>Body</div>
             <div class="cat-card" onclick="openDrawer('Rear Hair')"><span class="cat-icon">💇‍♀️</span>Hair</div>
+            <div class="cat-card" onclick="openDrawer('Shirt')"><span class="cat-icon">👕</span>Clothes</div>
             <div class="cat-card" onclick="openDrawer('Face')"><span class="cat-icon">👀</span>Face</div>
-            <div class="cat-card" onclick="openDrawer('Clothes')"><span class="cat-icon">👕</span>Clothes</div>
-            <div class="cat-card" onclick="openDrawer('Other')"><span class="cat-icon">🐱</span>Other</div>
+            <div class="cat-card" onclick="openDrawer('Body')"><span class="cat-icon">🧍</span>Body</div>
+            <div class="cat-card" onclick="openDrawer('Ahoge')"><span class="cat-icon">🌱</span>Ahoge</div>
+            <div class="cat-card" onclick="openDrawer('Other')"><span class="cat-icon">🐱</span>Ears</div>
           </div>
         </div>
 
         <div class="sub-drawer" id="subDrawer">
           <div class="drawer-header">
-            <span class="drawer-title" id="drawerTitle">Hairstyle - Rear Hair</span>
+            <div class="drawer-title" id="drawerTitle">Hairstyle - Rear Hair</div>
             <button class="close-drawer" onclick="closeDrawer()">✕</button>
           </div>
           <div class="grid-5x4" id="grid5x4"></div>
@@ -358,7 +162,7 @@
     <div class="bottom-nav">
       <button class="nav-item" onclick="showStart()">🏠 Home</button>
       <button class="nav-item active" onclick="closeDrawer()">👕 Dress Up</button>
-      <button class="nav-item" onclick="toggleStudioMode()">🎬 Studio</button>
+      <button class="nav-item" onclick="cycleBg()">🎬 Studio</button>
     </div>
   </div>
 </div>
@@ -368,264 +172,250 @@
   document.getElementById("portalHeroImg").src = HERO_URL;
 
   const categoryConfig = {
-    "Presets":    { title: "Presets",               pages: 52, key: "preset",    prefix: "preset",  tabs: ["Presets"] },
-    "Body":       { title: "Body & Pose",           pages: 5,  key: "body",      prefix: "body",    tabs: ["Body"] },
-    "Rear Hair":  { title: "Hairstyle - Rear Hair", pages: 11, key: "rearHair",  prefix: "rear",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Back Hair":  { title: "Hairstyle - Back Hair", pages: 5,  key: "backHair",  prefix: "back",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Front Hair": { title: "Hairstyle - Front Hair",pages: 14, key: "frontHair", prefix: "front",   tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Ponytail":   { title: "Hairstyle - Ponytail",  pages: 4,  key: "ponytail",  prefix: "pony",    tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
-    "Face":       { title: "Face & Eyes",           pages: 10, key: "face",      prefix: "face",    tabs: ["Face"] },
-    "Clothes":    { title: "Clothes",               pages: 12, key: "clothes",   prefix: "clothes", tabs: ["Clothes"] },
-    "Other":      { title: "Other & Ears",          pages: 8,  key: "other",     prefix: "other",   tabs: ["Other"] }
+    "Rear Hair":  { title: "Hairstyle - Rear Hair",  pages: 11, key: "rearHair",  tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
+    "Back Hair":  { title: "Hairstyle - Back Hair",  pages: 5,  key: "backHair",  tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
+    "Front Hair": { title: "Hairstyle - Front Hair", pages: 14, key: "frontHair", tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
+    "Ponytail":   { title: "Hairstyle - Ponytail",   pages: 4,  key: "ponytail",  tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
+    "Ahoge":      { title: "Hairstyle - Ahoge",      pages: 3,  key: "ahoge",     tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
+    "Shirt":      { title: "Clothes - Shirt",        pages: 5,  key: "shirt",     tabs: ["Shirt", "Other"] },
+    "Other":      { title: "Other - Ears & Props",   pages: 4,  key: "other",     tabs: ["Shirt", "Other"] },
+    "Face":       { title: "Face - Eyes & Mouth",    pages: 4,  key: "face",      tabs: ["Face"] },
+    "Body":       { title: "Body & Pose",            pages: 2,  key: "body",      tabs: ["Body"] }
   };
 
-  const makeSlot = (name, isMimi = false) => ({
-    name,
-    isMimi,
-    rearHair: 1,
-    backHair: 1,
-    body: 1,
-    clothes: 1,
-    face: 1,
-    frontHair: 1,
-    ponytail: 1,
-    other: 1
+  const makeSlot = (name, useOriginalPng = false) => ({
+    name, useOriginalPng, hairColor: "#24f5dc", shirtColor: "#3b3b40", eyeColor: "#4ade80", skinColor: "#ffe8d6",
+    rearHair: 13, backHair: 12, frontHair: 17, ponytail: 13, ahoge: 6, shirt: 1, other: 1, face: 1, body: 1
   });
 
-  // Мимика только в первом слоте, остальные слоты чистые
   let slots = [
-    makeSlot("Мимика", true),
-    makeSlot("Slot 2", false),
+    makeSlot("Мимика (Арт)", true),
+    makeSlot("Мимика (Мод)", false),
     makeSlot("Slot 3", false),
     makeSlot("Slot 4", false),
     makeSlot("Slot 5", false),
-    makeSlot("Slot 6", false),
-    makeSlot("Slot 7", false),
-    makeSlot("Slot 8", false)
+    makeSlot("Slot 6", false)
   ];
 
-  let activeSlotIdx = 0;
-  let currentCat = "Rear Hair";
-  let currentPage = 1;
-  let bgIndex = 0;
+  let activeSlotIdx = 1, currentCat = "Rear Hair", currentPage = 1, bgIndex = 0, zoomed = false;
   const backgrounds = ["#ffffff", "#e0f2fe", "#fce7f3", "#1e1b4b"];
-  const imgCache = {};
 
-  function enterGame() {
-    document.getElementById("startScreen").classList.add("hidden");
-    renderCharacter();
-  }
-  function showStart() {
-    document.getElementById("startScreen").classList.remove("hidden");
-  }
-  function cycleBg() {
-    bgIndex = (bgIndex + 1) % backgrounds.length;
-    renderCharacter();
-  }
-  function resetSlot() {
-    const cur = slots[activeSlotIdx];
-    slots[activeSlotIdx] = makeSlot(cur.name, cur.isMimi);
-    renderGrid();
-    renderCharacter();
-  }
-  function toggleStudioMode() {
-    closeDrawer();
-    cycleBg();
+  function buildPartSVG(cat, id, s, isThumb = false) {
+    if (id === 0) return "";
+    const hc = s.hairColor, sc = s.shirtColor, ec = s.eyeColor, sk = s.skinColor;
+    const st = 'stroke="#18181b" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"';
+    const th = 'stroke="#18181b" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"';
+    let sh = "";
+
+    if (cat === "Rear Hair") {
+      const v = ((id - 1) % 20) + 1;
+      if (id >= 25 && id <= 40) {
+        sh += `<polygon points="365,260 345,155 445,215" fill="${hc}" ${st}/><polygon points="375,245 362,180 425,218" fill="#fbcfe8"/>`;
+        sh += `<polygon points="635,260 655,155 555,215" fill="${hc}" ${st}/><polygon points="625,245 638,180 575,218" fill="#fbcfe8"/>`;
+      }
+      if (v % 4 === 1) sh += `<path d="M365,330 Q365,205 500,205 Q635,205 635,330 Q620,255 500,255 Q380,255 365,330 Z" fill="${hc}" ${st}/>`;
+      else if (v % 4 === 2) sh += `<path d="M360,340 Q340,460 395,520 Q415,440 415,340 Q500,245 585,340 Q585,440 605,520 Q660,460 640,340 Q625,200 500,200 Q375,200 360,340 Z" fill="${hc}" ${st}/>`;
+      else if (v % 4 === 3) sh += `<path d="M355,330 Q320,520 375,620 L420,570 L415,350 Q500,245 585,350 L580,570 L625,620 Q680,520 645,330 Q630,200 500,200 Q370,200 355,330 Z" fill="${hc}" ${st}/>`;
+      else sh += `<path d="M355,320 L315,375 L350,410 L325,480 L385,530 L415,360 Q500,245 585,360 L615,530 L675,480 L650,410 L685,375 L645,320 Q630,200 500,200 Q370,200 355,320 Z" fill="${hc}" ${st}/>`;
+    } else if (cat === "Back Hair") {
+      const v = ((id - 1) % 5) + 1;
+      if (v === 1) sh += `<path d="M425,380 Q440,470 500,485 Q560,470 575,380 Z" fill="${hc}" ${st}/>`;
+      else if (v === 2) sh += `<path d="M395,360 L370,560 L425,535 L465,575 L500,535 L535,575 L575,535 L630,560 L605,360 Z" fill="${hc}" ${st}/>`;
+      else if (v === 3) sh += `<path d="M385,350 Q335,540 375,675 L435,620 L475,670 L500,625 L525,670 L565,620 L625,675 Q665,540 615,350 Z" fill="${hc}" ${st}/>`;
+      else if (v === 4) sh += `<path d="M390,360 Q345,450 385,520 Q345,590 390,650 L435,610 L425,360 Z M610,360 Q655,450 615,520 Q655,590 610,650 L565,610 L575,360 Z" fill="${hc}" ${st}/>`;
+      else sh += `<path d="M395,380 L375,620 L415,620 L420,380 Z M580,380 L585,620 L625,620 L605,380 Z" fill="${hc}" ${st}/>`;
+    } else if (cat === "Ponytail") {
+      const v = ((id - 1) % 4) + 1, rb = "#ff6b9d";
+      if (v === 1) {
+        sh += `<path d="M365,245 Q245,210 220,285 Q275,335 245,510 Q320,565 360,440 Z" fill="${hc}" ${st}/><path d="M635,245 Q755,210 780,285 Q725,335 755,510 Q680,565 640,440 Z" fill="${hc}" ${st}/>`;
+        sh += `<ellipse cx="358" cy="262" rx="22" ry="15" transform="rotate(-35 358 262)" fill="${rb}" ${th}/><ellipse cx="642" cy="262" rx="22" ry="15" transform="rotate(35 642 262)" fill="${rb}" ${th}/>`;
+      } else if (v === 2) {
+        sh += `<path d="M620,235 Q765,245 735,525 Q665,495 640,340 Z" fill="${hc}" ${st}/><ellipse cx="628" cy="252" rx="22" ry="15" transform="rotate(30 628 252)" fill="${rb}" ${th}/>`;
+      } else if (v === 3) {
+        sh += `<path d="M365,255 L265,235 L295,295 L260,345 L355,365 Z M635,255 L735,235 L705,295 L740,345 L645,365 Z" fill="${hc}" ${st}/><circle cx="362" cy="268" r="16" fill="${rb}" ${th}/><circle cx="638" cy="268" r="16" fill="${rb}" ${th}/>`;
+      } else {
+        sh += `<path d="M370,275 Q295,380 315,595 Q355,575 375,360 Z M630,275 Q705,380 685,595 Q645,575 625,360 Z" fill="${hc}" ${st}/>`;
+      }
+    } else if (cat === "Front Hair") {
+      const v = ((id - 1) % 5) + 1;
+      if (id === 17 || v === 2) sh += `<path d="M362,340 Q365,205 500,205 Q635,205 638,340 L638,445 L605,410 L598,425 L482,425 L478,345 L402,415 L362,445 Z" fill="${hc}" ${st}/><path d="M520,235 L520,420 M560,235 L560,420" fill="none" ${th}/>`;
+      else if (v === 1) sh += `<path d="M362,350 Q365,205 500,205 Q635,205 638,350 L625,440 L585,355 L540,385 L500,340 L460,385 L415,355 L375,440 Z" fill="${hc}" ${st}/>`;
+      else if (v === 3) sh += `<path d="M362,350 Q365,205 500,205 Q635,205 638,350 L625,445 Q555,340 420,385 L375,445 Z" fill="${hc}" ${st}/>`;
+      else if (v === 4) sh += `<path d="M362,350 Q365,205 500,205 Q635,205 638,350 L630,465 L590,465 L585,345 L415,345 L410,465 L370,465 Z" fill="${hc}" ${st}/>`;
+      else sh += `<path d="M362,350 Q365,205 500,205 Q635,205 638,350 L615,430 L560,360 L500,380 L440,360 L385,430 Z" fill="${hc}" ${st}/><rect x="545" y="295" width="42" height="14" rx="6" transform="rotate(20 566 302)" fill="#ff6b9d" ${th}/>`;
+    } else if (cat === "Ahoge") {
+      const v = ((id - 1) % 5) + 1;
+      if (v === 1) sh += `<path d="M495,212 Q475,145 535,130 Q505,165 512,212 Z" fill="${hc}" ${st}/>`;
+      else if (v === 2) sh += `<path d="M495,212 Q470,130 535,125 Q575,130 560,165 Q540,185 520,160" fill="none" stroke="${hc}" stroke-width="16" stroke-linecap="round"/><path d="M495,212 Q470,130 535,125 Q575,130 560,165 Q540,185 520,160" fill="none" ${th}/>`;
+      else if (v === 3 || id === 6) sh += `<path d="M475,215 Q545,155 605,210 Q560,235 495,222 Z" fill="${hc}" ${st}/>`;
+      else if (v === 4) sh += `<path d="M495,212 L460,135 L485,145 L502,195 L535,130 L550,145 L512,212 Z" fill="${hc}" ${st}/>`;
+      else sh += `<path d="M495,212 Q445,155 420,175 Q465,185 490,212 Q495,140 520,130 Q515,170 505,212 Q550,160 580,180 Q540,190 510,212 Z" fill="${hc}" ${st}/>`;
+    } else if (cat === "Shirt") {
+      sh += `<polygon points="430,635 395,725 605,725 570,635" fill="#27272a" ${st}/><rect x="428" y="495" width="144" height="150" rx="22" fill="${sc}" ${st}/>`;
+      sh += `<rect x="388" y="505" width="44" height="105" rx="18" transform="rotate(14 410 555)" fill="${sc}" ${st}/><rect x="568" y="505" width="44" height="105" rx="18" transform="rotate(-14 590 555)" fill="${sc}" ${st}/>`;
+      if (id % 3 === 1) sh += `<rect x="462" y="472" width="76" height="32" rx="10" fill="${sc}" ${st}/><polygon points="500,530 468,595 532,595" fill="none" stroke="#e4e4e7" stroke-width="5"/><circle cx="500" cy="570" r="10" fill="none" stroke="#e4e4e7" stroke-width="4"/>`;
+      else if (id % 3 === 2) sh += `<path d="M500,585 C470,560 470,535 490,535 C497,535 500,542 500,542 C500,542 503,535 510,535 C530,535 530,560 500,585 Z" fill="#f472b6" ${th}/>`;
+      else sh += `<polygon points="478,495 522,495 515,640 485,640" fill="#f8fafc" ${th}/>`;
+    } else if (cat === "Other") {
+      if (id % 3 === 1) sh += `<polygon points="365,260 345,155 445,215" fill="${hc}" ${st}/><polygon points="375,245 362,180 425,218" fill="#fbcfe8"/><polygon points="635,260 655,155 555,215" fill="${hc}" ${st}/><polygon points="625,245 638,180 575,218" fill="#fbcfe8"/>`;
+      else if (id % 3 === 2) sh += `<ellipse cx="425" cy="155" rx="24" ry="75" transform="rotate(-12 425 155)" fill="${hc}" ${st}/><ellipse cx="575" cy="155" rx="24" ry="75" transform="rotate(12 575 155)" fill="${hc}" ${st}/>`;
+      else sh += `<polygon points="500,210 445,175 455,235" fill="#ff6b9d" ${st}/><polygon points="500,210 555,175 545,235" fill="#ff6b9d" ${st}/><circle cx="500" cy="210" r="14" fill="#ffe4e6" ${th}/>`;
+    } else if (cat === "Face") {
+      sh += `<ellipse cx="445" cy="385" rx="28" ry="34" fill="#fff" ${th}/><ellipse cx="445" cy="390" rx="21" ry="26" fill="${ec}"/><circle cx="438" cy="378" r="8" fill="#fff"/>`;
+      sh += `<ellipse cx="555" cy="385" rx="28" ry="34" fill="#fff" ${th}/><ellipse cx="555" cy="390" rx="21" ry="26" fill="${ec}"/><circle cx="548" cy="378" r="8" fill="#fff"/>`;
+      sh += `<path d="M488,438 Q500,450 512,438" fill="none" ${th}/>`;
+    } else if (cat === "Body") {
+      sh += `<rect x="442" y="700" width="44" height="190" rx="18" fill="${sk}" ${st}/><rect x="514" y="700" width="44" height="190" rx="18" fill="${sk}" ${st}/>`;
+      sh += `<rect x="442" y="745" width="44" height="145" rx="16" fill="#3f3f46" ${st}/><rect x="514" y="745" width="44" height="145" rx="16" fill="#3f3f46" ${st}/>`;
+      sh += `<rect x="385" y="540" width="36" height="115" rx="18" transform="rotate(12 403 595)" fill="${sk}" ${st}/><rect x="579" y="540" width="36" height="115" rx="18" transform="rotate(-12 597 595)" fill="${sk}" ${st}/>`;
+      sh += `<rect x="480" y="455" width="40" height="50" rx="10" fill="${sk}" ${st}/><circle cx="500" cy="360" r="132" fill="${sk}" ${st}/>`;
+    }
+
+    let vb = "0 0 1000 1000";
+    if (isThumb) {
+      if (["Rear Hair", "Back Hair", "Front Hair"].includes(cat)) vb = "300 150 400 420";
+      else if (cat === "Ponytail") vb = "200 180 600 420";
+      else if (cat === "Ahoge") vb = "380 90 240 180";
+      else if (cat === "Shirt") vb = "350 450 300 300";
+      else if (cat === "Other") vb = "320 80 360 220";
+      else if (cat === "Face") vb = "390 320 220 160";
+      else if (cat === "Body") vb = "320 200 360 720";
+    }
+    return `<svg xmlns="http://w3.org" viewBox="${vb}" width="1000" height="1000">${sh}</svg>`;
   }
 
-  function getImg(path) {
-    return new Promise(resolve => {
-      if (!path) return resolve(null);
-      if (imgCache[path]) return resolve(imgCache[path]);
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => { imgCache[path] = img; resolve(img); };
-      img.onerror = () => resolve(null);
-      img.src = path;
+  function svgToDataUrl(svgStr) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr); }
+  function loadImage(src) {
+    return new Promise(r => {
+      if (!src) return r(null);
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = () => r(img); img.onerror = () => r(null); img.src = src;
     });
   }
 
   async function renderCharacter() {
-    const canvas = document.getElementById("charCanvas");
-    const ctx = canvas.getContext("2d");
+    const canvas = document.getElementById("charCanvas"), ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, 1000, 1000);
-
-    if (backgrounds[bgIndex] !== "#ffffff") {
-      ctx.fillStyle = backgrounds[bgIndex];
-      ctx.fillRect(0, 0, 1000, 1000);
-    }
-
+    if (backgrounds[bgIndex] !== "#ffffff") { ctx.fillStyle = backgrounds[bgIndex]; ctx.fillRect(0, 0, 1000, 1000); }
     const s = slots[activeSlotIdx];
-    const layerOrder = [
-      { file: s.rearHair ? `assets/rear_${s.rearHair}.png` : null },
-      { file: s.ponytail ? `assets/pony_${s.ponytail}.png` : null },
-      { file: s.backHair ? `assets/back_${s.backHair}.png` : null },
-      { file: s.body     ? `assets/body_${s.body}.png`     : null },
-      { file: s.clothes  ? `assets/clothes_${s.clothes}.png` : null },
-      { file: s.face     ? `assets/face_${s.face}.png`     : null },
-      { file: s.frontHair? `assets/front_${s.frontHair}.png`: null },
-      { file: s.other    ? `assets/other_${s.other}.png`   : null }
-    ];
-
-    let drawnAny = false;
-    for (const layer of layerOrder) {
-      const img = await getImg(layer.file);
-      if (img) {
-        ctx.drawImage(img, 0, 0, 1000, 1000);
-        drawnAny = true;
-      }
+    if (s.useOriginalPng) {
+      const hero = await loadImage(HERO_URL);
+      if (hero) ctx.drawImage(hero, 0, 0, 1000, 1000);
+      return;
     }
-
-    if (!drawnAny && s.isMimi) {
-      const fallback = await getImg(HERO_URL);
-      if (fallback) {
-        ctx.drawImage(fallback, 0, 0, 1000, 1000);
-      }
+    const layers = [
+      { cat: "Back Hair", id: s.backHair }, { cat: "Ponytail", id: s.ponytail }, { cat: "Rear Hair", id: s.rearHair },
+      { cat: "Body", id: s.body }, { cat: "Shirt", id: s.shirt }, { cat: "Face", id: s.face },
+      { cat: "Front Hair", id: s.frontHair }, { cat: "Other", id: s.other }, { cat: "Ahoge", id: s.ahoge }
+    ];
+    for (const l of layers) {
+      if (!l.id) continue;
+      const img = await loadImage(svgToDataUrl(buildPartSVG(l.cat, l.id, s, false)));
+      if (img) ctx.drawImage(img, 0, 0, 1000, 1000);
     }
   }
 
+  function enterGame() { document.getElementById("startScreen").classList.add("hidden"); renderCharacter(); }
+  function showStart() { document.getElementById("startScreen").classList.remove("hidden"); }
+  function cycleBg() { bgIndex = (bgIndex + 1) % backgrounds.length; renderCharacter(); }
+  function toggleZoom() { zoomed = !zoomed; document.getElementById("charCanvas").style.transform = zoomed ? "scale(1.45) translateY(12%)" : "scale(1)"; }
+  function toggleOriginalMimi() { slots[activeSlotIdx].useOriginalPng = !slots[activeSlotIdx].useOriginalPng; renderSlots(); renderCharacter(); }
+  function resetSlot() { const c = slots[activeSlotIdx]; slots[activeSlotIdx] = makeSlot(c.name, c.useOriginalPng); syncColorPickers(); renderGrid(); renderCharacter(); }
+  function changeColor(p, v) { slots[activeSlotIdx].useOriginalPng = false; slots[activeSlotIdx][p] = v; renderGrid(); renderCharacter(); }
+  function syncColorPickers() {
+    const s = slots[activeSlotIdx];
+    document.getElementById("hairColorPicker").value = s.hairColor;
+    document.getElementById("shirtColorPicker").value = s.shirtColor;
+    document.getElementById("eyeColorPicker").value = s.eyeColor;
+  }
+
   function renderSlots() {
-    const list = document.getElementById("slotsList");
-    list.innerHTML = "";
+    const list = document.getElementById("slotsList"); list.innerHTML = "";
     slots.forEach((slot, idx) => {
       const div = document.createElement("div");
       div.className = "slot-item" + (idx === activeSlotIdx ? " active" : "");
-      div.innerHTML = `
-        <div class="slot-thumb">
-          ${slot.isMimi ? `<img src="${HERO_URL}" />` : `+`}
-        </div>
-        <div class="slot-label">${slot.name}</div>
-      `;
-      div.onclick = () => {
-        activeSlotIdx = idx;
-        renderSlots();
-        renderGrid();
-        renderCharacter();
-      };
+      div.innerHTML = `<div class="slot-thumb">${slot.useOriginalPng ? `<img src="${HERO_URL}" />` : `🐱`}</div><div class="slot-label">${slot.name}</div>`;
+      div.onclick = () => { activeSlotIdx = idx; syncColorPickers(); renderSlots(); renderGrid(); renderCharacter(); };
       list.appendChild(div);
     });
   }
 
-  function openDrawer(cat) {
-    currentCat = cat;
-    currentPage = 1;
-    document.getElementById("subDrawer").classList.add("open");
-    renderDrawer();
-  }
-
-  function closeDrawer() {
-    document.getElementById("subDrawer").classList.remove("open");
-  }
-
-  function changePage(delta) {
-    const maxPages = categoryConfig[currentCat].pages;
-    currentPage += delta;
-    if (currentPage < 1) currentPage = maxPages;
-    if (currentPage > maxPages) currentPage = 1;
-    renderDrawer();
+  function openDrawer(cat) { currentCat = cat; currentPage = 1; document.getElementById("subDrawer").classList.add("open"); renderDrawer(); }
+  function closeDrawer() { document.getElementById("subDrawer").classList.remove("open"); }
+  function changePage(d) {
+    const m = categoryConfig[currentCat].pages; currentPage += d;
+    if (currentPage < 1) currentPage = m; if (currentPage > m) currentPage = 1; renderDrawer();
   }
 
   function renderDrawer() {
     const cfg = categoryConfig[currentCat];
     document.getElementById("drawerTitle").textContent = cfg.title;
     document.getElementById("pageInfo").innerHTML = `Page<br>${currentPage}/${cfg.pages}`;
-
-    const tabsBox = document.getElementById("subTabs");
-    tabsBox.innerHTML = "";
-    cfg.tabs.forEach(tabName => {
+    const tabsBox = document.getElementById("subTabs"); tabsBox.innerHTML = "";
+    cfg.tabs.forEach(t => {
       const btn = document.createElement("button");
-      btn.className = "sub-tab" + (tabName === currentCat ? " active" : "");
-      btn.textContent = tabName.replace(" Hair", "");
-      btn.onclick = () => openDrawer(tabName);
+      btn.className = "sub-tab" + (t === currentCat ? " active" : "");
+      btn.textContent = t.replace(" Hair", "");
+      btn.onclick = () => openDrawer(t);
       tabsBox.appendChild(btn);
     });
-
     renderGrid();
   }
 
   function renderGrid() {
-    const grid = document.getElementById("grid5x4");
-    grid.innerHTML = "";
-    const cfg = categoryConfig[currentCat];
-    const startIdx = (currentPage - 1) * 20;
-
+    const grid = document.getElementById("grid5x4"); grid.innerHTML = "";
+    const cfg = categoryConfig[currentCat], startIdx = (currentPage - 1) * 20, s = slots[activeSlotIdx];
     for (let i = 0; i < 20; i++) {
-      const itemId = startIdx + i;
-      const cell = document.createElement("div");
-      const isSelected = slots[activeSlotIdx][cfg.key] === itemId;
-      cell.className = "part-cell" + (isSelected ? " selected" : "");
-
-      if (itemId === 0) {
-        cell.textContent = "";
-      } else {
-        const imgPath = `assets/${cfg.prefix}_${itemId}.png`;
-        cell.innerHTML = `<img src="${imgPath}" onerror="this.outerHTML='<span>#${itemId}</span>'">`;
-      }
-
-      cell.onclick = () => {
-        slots[activeSlotIdx][cfg.key] = itemId;
-        renderGrid();
-        renderCharacter();
-      };
+      const itemId = startIdx + i, cell = document.createElement("div");
+      cell.className = "part-cell" + (!s.useOriginalPng && s[cfg.key] === itemId ? " selected" : "");
+      if (itemId > 0) cell.innerHTML = `<img src="${svgToDataUrl(buildPartSVG(currentCat, itemId, s, true))}" />`;
+      cell.onclick = () => { s.useOriginalPng = false; s[cfg.key] = itemId; renderSlots(); renderGrid(); renderCharacter(); };
       grid.appendChild(cell);
     }
   }
 
   function exportPNG() {
-    const canvas = document.getElementById("charCanvas");
     const link = document.createElement("a");
-    link.download = `${slots[activeSlotIdx].name}_gacha_mimi.png`;
-    link.href = canvas.toDataURL("image/png");
+    link.download = `${slots[activeSlotIdx].name}.png`;
+    link.href = document.getElementById("charCanvas").toDataURL("image/png");
     link.click();
   }
 
   async function exportPSD() {
-    if (!window.agPsd) {
-      alert("Библиотека PSD загружается, нажми ещё раз через 2 секунды!");
-      return;
-    }
-    const s = slots[activeSlotIdx];
-    const layers = [
-      { name: "1. Rear Hair",  file: s.rearHair  ? `assets/rear_${s.rearHair}.png`   : null },
-      { name: "2. Ponytail",   file: s.ponytail  ? `assets/pony_${s.ponytail}.png`   : null },
-      { name: "3. Back Hair",  file: s.backHair  ? `assets/back_${s.backHair}.png`   : null },
-      { name: "4. Body",       file: s.body      ? `assets/body_${s.body}.png`       : null },
-      { name: "5. Clothes",    file: s.clothes   ? `assets/clothes_${s.clothes}.png` : null },
-      { name: "6. Face",       file: s.face      ? `assets/face_${s.face}.png`       : null },
-      { name: "7. Front Hair", file: s.frontHair ? `assets/front_${s.frontHair}.png` : null },
-      { name: "8. Other",      file: s.other     ? `assets/other_${s.other}.png`     : null }
-    ];
-
-    const children = [];
-    for (const l of layers) {
-      const img = await getImg(l.file);
-      if (!img) continue;
-      const c = document.createElement("canvas");
-      c.width = 1000; c.height = 1000;
-      c.getContext("2d").drawImage(img, 0, 0, 1000, 1000);
-      children.push({ name: l.name, canvas: c });
-    }
-
-    if (children.length === 0 && s.isMimi) {
-      const hero = await getImg(HERO_URL);
+    if (!window.agPsd) { alert("Библиотека PSD загружается, нажми через 2 сек!"); return; }
+    const s = slots[activeSlotIdx], children = [];
+    if (s.useOriginalPng) {
+      const hero = await loadImage(HERO_URL);
       if (hero) {
-        const c = document.createElement("canvas");
-        c.width = 1000; c.height = 1000;
+        const c = document.createElement("canvas"); c.width = 1000; c.height = 1000;
         c.getContext("2d").drawImage(hero, 0, 0, 1000, 1000);
         children.push({ name: "Мимика", canvas: c });
       }
+    } else {
+      const layers = [
+        { title: "1. Back Hair", cat: "Back Hair", id: s.backHair }, { title: "2. Ponytail", cat: "Ponytail", id: s.ponytail },
+        { title: "3. Rear Hair", cat: "Rear Hair", id: s.rearHair }, { title: "4. Body", cat: "Body", id: s.body },
+        { title: "5. Clothes", cat: "Shirt", id: s.shirt }, { title: "6. Face", cat: "Face", id: s.face },
+        { title: "7. Front Hair", cat: "Front Hair", id: s.frontHair }, { title: "8. Ears", cat: "Other", id: s.other },
+        { title: "9. Ahoge", cat: "Ahoge", id: s.ahoge }
+      ];
+      for (const l of layers) {
+        if (!l.id) continue;
+        const img = await loadImage(svgToDataUrl(buildPartSVG(l.cat, l.id, s, false)));
+        if (!img) continue;
+        const c = document.createElement("canvas"); c.width = 1000; c.height = 1000;
+        c.getContext("2d").drawImage(img, 0, 0, 1000, 1000);
+        children.push({ name: l.title, canvas: c });
+      }
     }
-
     const buffer = agPsd.writePsd({ width: 1000, height: 1000, children });
-    const blob = new Blob([buffer], { type: "application/octet-stream" });
     const link = document.createElement("a");
     link.download = `${s.name}_ibisPaint.psd`;
-    link.href = URL.createObjectURL(blob);
+    link.href = URL.createObjectURL(new Blob([buffer], { type: "application/octet-stream" }));
     link.click();
   }
 
-  renderSlots();
-  renderCharacter();
+  syncColorPickers(); renderSlots(); renderCharacter();
 </script>
 </body>
 </html>
