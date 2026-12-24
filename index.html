@@ -3,731 +3,565 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Гача Мими — Конструктор и Студия</title>
+  <title>Гача Мими</title>
   <script src="https://unpkg.com"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-user-select: none; user-select: none; }
-    html, body { background: #1e1b2e; color: #fff; width: 100%; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    
-    /* Верхняя панель */
-    .topbar {
-      height: 46px; background: linear-gradient(90deg, #4b558a, #6c79b8);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 10px; border-bottom: 2px solid #2b3154; flex-shrink: 0;
-    }
-    .logo { font-weight: 800; font-size: 16px; text-shadow: 1px 1px 0 #2b3154; display: flex; align-items: center; gap: 6px; }
-    .badge { background: #ff7eb3; color: #2b1024; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 800; }
-    .top-actions { display: flex; gap: 6px; }
-    .btn {
-      background: #fff; color: #2b3154; border: 2px solid #2b3154; border-radius: 8px;
-      padding: 4px 8px; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .btn-psd { background: #6ee7b7; color: #064e3b; border-color: #065f46; }
-    .btn-png { background: #fde047; color: #713f12; border-color: #854d0e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none; }
+    html, body { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #1a1c2c; color: #fff; }
 
-    /* Основная рабочая область */
-    .main { flex: 1; display: flex; overflow: hidden; position: relative; min-height: 0; }
+    /* ================= СТАРТОВЫЙ ЭКРАН (Как на 1-м фото) ================= */
+    .start-screen {
+      position: fixed; inset: 0; z-index: 100;
+      background: linear-gradient(180deg, #5685b5 0%, #98c5e9 65%, #e6f2fa 65%, #ffffff 100%);
+      background-image: url('start_bg.png'), linear-gradient(180deg, #5685b5 0%, #98c5e9 65%, #e6f2fa 65%, #ffffff 100%);
+      background-size: cover; background-position: center;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px 24px;
+      cursor: pointer;
+    }
+    .start-screen.hidden { display: none; }
+    .start-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2; }
+    .game-logo {
+      font-size: 40px; font-weight: 900; color: #fff; letter-spacing: 1px;
+      -webkit-text-stroke: 2px #4a3b69; text-shadow: 0 4px 0 #4a3b69, 0 0 15px rgba(255,255,255,0.8);
+    }
+    .version-tag { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #000; }
+    .restore-btn {
+      background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px;
+      padding: 6px 14px; font-weight: 700; font-size: 13px;
+    }
+    .start-portal {
+      position: absolute; left: 14%; top: 34%; width: 190px; height: 190px;
+      border-radius: 50%; border: 6px solid #5c6b9c; background: rgba(255,255,255,0.55);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 2;
+    }
+    .start-portal img { width: 145%; height: 145%; object-fit: contain; margin-top: 20px; }
+    .tap-start {
+      z-index: 2; text-align: center; font-size: 32px; font-weight: 900; color: #fff;
+      -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154;
+      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 10px;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
-    /* Левая панель: Слоты персонажей */
-    .slots-panel {
-      width: 105px; background: #5a659c; border-right: 2px solid #2b3154;
-      display: flex; flex-direction: column; padding: 6px; gap: 6px; overflow-y: auto; flex-shrink: 0;
-    }
-    .panel-title { text-align: center; font-size: 11px; font-weight: 700; background: #3f4875; padding: 4px; border-radius: 6px; }
-    .slots-grid { display: grid; grid-template-columns: 1fr; gap: 6px; }
-    .slot-card {
-      background: #8793cc; border: 2px solid #2b3154; border-radius: 8px; padding: 4px;
-      text-align: center; cursor: pointer;
-    }
-    .slot-card.active { background: #ff9ec7; border-color: #fff; }
-    .slot-avatar { width: 100%; height: 42px; background: #dce2ff; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-    .slot-name { font-size: 11px; font-weight: 700; margin-top: 2px; color: #1e233d; overflow: hidden; text-overflow: ellipsis; }
+    /* ================= ОСНОВНОЙ ИНТЕРФЕЙС GACHA ================= */
+    .app { display: flex; flex-direction: column; width: 100%; height: 100%; background: #fff; }
 
-    /* Центр: Сцена / Превью */
-    .stage-area {
-      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
-      background: #ffffff; overflow: hidden; min-width: 0;
+    /* Верхняя панель статуса */
+    .top-bar {
+      height: 38px; background: #4c568c; border-bottom: 2px solid #242947;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0;
     }
-    canvas#previewCanvas { max-width: 100%; max-height: 100%; object-fit: contain; }
-
-    /* Зимний экран входа (Home) */
-    .home-overlay {
-      position: absolute; inset: 0; z-index: 20;
-      background: linear-gradient(180deg, #5d8cb3 0%, #99c4e2 65%, #eef7fc 65%, #ffffff 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 20px 12px;
+    .pill {
+      background: #363e6b; border: 2px solid #242947; border-radius: 14px;
+      padding: 2px 10px; font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px;
     }
-    .home-overlay.hidden { display: none; }
-    .snow-container { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .snowflake {
-      position: absolute; top: -10px; background: #fff; border-radius: 50%; opacity: 0.85;
-      animation: fall linear infinite;
+    .psd-action {
+      background: #4ade80; color: #052e16; border: 2px solid #14532d; border-radius: 8px;
+      padding: 3px 10px; font-size: 12px; font-weight: 900; cursor: pointer;
     }
-    @keyframes fall { to { transform: translateY(105vh); } }
-    .home-title {
-      z-index: 2; font-size: 30px; font-weight: 900; color: #fff; text-align: center;
-      text-shadow: 0 3px 0 #2b4c6f; margin-top: 6px;
-    }
-    .home-character-wrap { z-index: 2; position: relative; display: flex; flex-direction: column; align-items: center; }
-    .speech-bubble {
-      background: #fff; color: #2b3154; padding: 8px 14px; border-radius: 16px;
-      border: 3px solid #2b3154; font-weight: 700; font-size: 13px; margin-bottom: 4px; text-align: center;
-    }
-    .home-start-btn {
-      z-index: 2; background: linear-gradient(180deg, #ff85b3, #ff4d94); color: #fff;
-      border: 3px solid #fff; border-radius: 24px; padding: 12px 28px; font-size: 18px;
-      font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #9d174d;
+    .png-action {
+      background: #facc15; color: #422006; border: 2px solid #713f12; border-radius: 8px;
+      padding: 3px 10px; font-size: 12px; font-weight: 900; cursor: pointer;
     }
 
-    /* Правая панель: Dress Up */
-    .editor-panel {
-      width: 175px; background: #7783ba; border-left: 2px solid #2b3154;
-      display: flex; flex-direction: column; padding: 6px; gap: 6px; flex-shrink: 0;
-    }
-    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
-    .tab-btn {
-      background: #4e598c; color: #fff; border: 2px solid #2b3154; border-radius: 6px;
-      padding: 5px 2px; font-size: 10px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .tab-btn.active { background: #ff9ec7; color: #2b1024; border-color: #fff; }
+    /* Рабочая зона */
+    .workspace { flex: 1; display: flex; overflow: hidden; min-height: 0; }
 
-    .items-grid {
-      flex: 1; background: #5a659c; border: 2px solid #2b3154; border-radius: 8px;
-      padding: 5px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
-      overflow-y: auto; align-content: start;
+    /* Левая панель: Character Slots (как на 2-м фото) */
+    .left-slots {
+      width: 170px; background: #6b76b0; border-right: 2px solid #242947;
+      display: flex; flex-direction: column; padding: 4px; gap: 4px; flex-shrink: 0;
     }
-    .item-cell {
-      background: #9aa6de; border: 2px solid #2b3154; border-radius: 6px; min-height: 50px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 10px; font-weight: 700; color: #1b2038; text-align: center; padding: 3px;
+    .section-header {
+      background: #4c568c; border: 2px solid #242947; border-radius: 6px;
+      text-align: center; font-size: 12px; font-weight: 800; padding: 3px;
     }
-    .item-cell.selected { background: #fde047; border-color: #fff; }
+    .slots-list {
+      flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; overflow-y: auto; align-content: start;
+    }
+    .slot-item {
+      background: #8e99d1; border: 2px solid #242947; border-radius: 6px; padding: 2px;
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+    }
+    .slot-item.active { background: #ff9ec7; border-color: #fff; }
+    .slot-thumb {
+      width: 100%; height: 48px; background: #cbd5e1; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: #334155; font-weight: 800;
+    }
+    .slot-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .slot-label {
+      width: 100%; background: #4c568c; color: #fff; font-size: 10px; font-weight: 700;
+      text-align: center; border-radius: 3px; margin-top: 2px; padding: 1px 0;
+    }
+    .slot-item.active .slot-label { background: #db2777; }
 
-    .color-controls {
-      background: #4e598c; border: 2px solid #2b3154; border-radius: 8px; padding: 5px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    /* Центральная область персонажа */
+    .center-stage {
+      flex: 1; position: relative; background: #ffffff;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0;
     }
-    .color-group { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 700; }
-    input[type="color"] { width: 22px; height: 22px; border: none; border-radius: 4px; background: none; }
+    canvas#charCanvas { max-width: 96%; max-height: 96%; object-fit: contain; }
+    .stage-tools {
+      position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .mini-btn {
+      width: 42px; height: 42px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
+      border-radius: 8px; font-size: 10px; font-weight: 800; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .helper-banner {
+      position: absolute; bottom: 6px; left: 6px; right: 6px;
+      background: rgba(36, 41, 71, 0.9); color: #fde047; font-size: 10px;
+      padding: 4px 8px; border-radius: 6px; text-align: center; display: none;
+    }
 
-    /* Студия */
-    .studio-controls {
-      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      background: rgba(43, 49, 84, 0.94); border: 2px solid #fff; border-radius: 10px;
-      padding: 6px; display: none; flex-direction: column; gap: 5px; z-index: 10; width: 92%;
-    }
-    .studio-controls.visible { display: flex; }
-    .studio-controls input, .studio-controls select {
-      padding: 4px 6px; border-radius: 6px; border: 1px solid #ccc; font-size: 11px; font-weight: 600; width: 100%;
+    /* Правая панель: Dress Up + Подменю с сеткой 5x4 */
+    .right-panel {
+      width: 340px; background: #8e99d1; border-left: 2px solid #242947;
+      display: flex; flex-direction: column; flex-shrink: 0; position: relative;
     }
 
-    /* Нижняя навигация */
+    /* Главное меню Dress Up (кнопки Presets, Body, Hair, Face, Clothes, Other) */
+    .dressup-main {
+      flex: 1; display: flex; flex-direction: column; padding: 6px; gap: 6px;
+    }
+    .dressup-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1;
+    }
+    .cat-card {
+      background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; cursor: pointer; gap: 4px;
+    }
+    .cat-card:active { background: #ff9ec7; }
+    .cat-icon { font-size: 24px; }
+
+    /* Подменю выбора деталей 5x4 (как на 3–10 фото) */
+    .sub-drawer {
+      position: absolute; inset: 0; background: #9aa5db; display: none; flex-direction: column; z-index: 10;
+    }
+    .sub-drawer.open { display: flex; }
+    .drawer-header {
+      height: 36px; background: #7783ba; border-bottom: 2px solid #242947;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
+    }
+    .drawer-title { font-size: 14px; font-weight: 800; color: #1e293b; }
+    .close-drawer {
+      width: 36px; height: 26px; background: #cbd5e1; color: #1e293b; border: 2px solid #242947;
+      border-radius: 6px; font-weight: 900; cursor: pointer;
+    }
+
+    /* Сетка 5 колонок x 4 ряда (точь-в-точь как в Gacha Life) */
+    .grid-5x4 {
+      flex: 1; padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr);
+      gap: 4px; background: #6b76b0;
+    }
+    .part-cell {
+      background: linear-gradient(180deg, #b8c2eb 0%, #838ec4 100%);
+      border: 2px solid #242947; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative; overflow: hidden; font-size: 10px; font-weight: 800; color: #1e293b;
+    }
+    .part-cell.selected { border-color: #fde047; box-shadow: inset 0 0 0 2px #fde047; background: #a5b4fc; }
+    .part-cell img { width: 92%; height: 92%; object-fit: contain; }
+
+    /* Пагинация < Page 1/11 > */
+    .pagination-bar {
+      height: 38px; background: #8e99d1; border-top: 2px solid #242947;
+      display: flex; align-items: center; justify-content: space-between; padding: 3px 8px;
+    }
+    .page-arrow {
+      width: 64px; height: 28px; background: #e2e8f0; color: #1e293b; border: 2px solid #242947;
+      border-radius: 8px; font-size: 16px; font-weight: 900; cursor: pointer;
+    }
+    .page-info { font-size: 12px; font-weight: 900; color: #1e293b; text-align: center; line-height: 1.1; }
+
+    /* Нижние вкладки подменю (Rear, Back, Front, Ponytail и т.д.) */
+    .sub-tabs {
+      height: 36px; background: #7783ba; border-top: 2px solid #242947;
+      display: flex; gap: 3px; padding: 3px;
+    }
+    .sub-tab {
+      flex: 1; background: #cbd5e1; color: #1e293b; border: 2px solid #242947; border-radius: 6px;
+      font-size: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .sub-tab.active { background: #ff9ec7; color: #2b1024; }
+
+    /* Нижняя главная панель навигации (Home, Studio, Gacha...) */
     .bottom-nav {
-      height: 50px; background: #434d7d; border-top: 2px solid #2b3154;
-      display: flex; justify-content: center; gap: 8px; padding: 6px; flex-shrink: 0;
+      height: 44px; background: #5a659c; border-top: 2px solid #242947;
+      display: flex; gap: 4px; padding: 4px 6px; flex-shrink: 0;
     }
-    .nav-btn {
-      background: #8793cc; color: #1e233d; border: 2px solid #2b3154; border-radius: 10px;
-      padding: 0 14px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    .nav-item {
+      flex: 1; background: #8e99d1; color: #1e293b; border: 2px solid #242947; border-radius: 8px;
+      font-weight: 800; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
     }
-    .nav-btn.active { background: #fff; color: #2b3154; border-color: #ff7eb3; }
+    .nav-item.active { background: #e2e8f0; }
 
-    @media (min-width: 768px) {
-      .slots-panel { width: 180px; }
-      .slots-grid { grid-template-columns: 1fr 1fr; }
-      .editor-panel { width: 320px; }
-      .tabs { grid-template-columns: repeat(4, 1fr); }
-      .items-grid { grid-template-columns: repeat(3, 1fr); }
-      .studio-controls { flex-direction: row; width: auto; }
+    /* Адаптив для узкого экрана телефона */
+    @media (max-width: 720px) {
+      .left-slots { width: 92px; }
+      .slots-list { grid-template-columns: 1fr; }
+      .right-panel { width: 225px; }
+      .game-logo { font-size: 28px; }
+      .start-portal { width: 140px; height: 140px; left: 10%; top: 38%; }
     }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
-    <div class="logo">🐾 Гача Мими <span class="badge">v1.1</span></div>
-    <div class="top-actions">
-      <button class="btn btn-png" onclick="downloadPNG()">📷 PNG</button>
-      <button class="btn btn-psd" onclick="downloadPSD()">🎨 PSD (ibis)</button>
+  <!-- 1. СТАРТОВЫЙ ЭКРАН (Как на первом фото) -->
+  <div class="start-screen" id="startScreen" onclick="enterGame()">
+    <div class="start-top">
+      <div>
+        <div class="version-tag">v.1.0 • Гача Мими</div>
+        <div class="game-logo">Гача Мими</div>
+      </div>
+      <div class="restore-btn">Restore Data</div>
     </div>
+
+    <div class="start-portal">
+      <img src="hero_full.png" alt="Alisa" onerror="this.style.display='none'" />
+    </div>
+
+    <div class="tap-start">Tap Screen to Start!</div>
   </div>
 
-  <div class="main">
-    <div class="home-overlay" id="homeScreen">
-      <div class="snow-container" id="snowContainer"></div>
-      <div class="home-title">❄️ Гача Мими ❄️</div>
-      <div class="home-character-wrap">
-        <div class="speech-bubble">Приветик! Добро пожаловать в Гача Мими! ✨</div>
-        <canvas id="homeCanvas" width="300" height="320"></canvas>
-      </div>
-      <button class="home-start-btn" onclick="switchMode('editor')">▶ Играть / Редактор</button>
-    </div>
-
-    <div class="slots-panel">
-      <div class="panel-title">Slots</div>
-      <div class="slots-grid" id="slotsGrid"></div>
-    </div>
-
-    <div class="stage-area" id="stageArea">
-      <canvas id="previewCanvas" width="500" height="560"></canvas>
-      
-      <div class="studio-controls" id="studioControls">
-        <select id="bgSelect" onchange="renderAll()">
-          <option value="white">Фон: Белый</option>
-          <option value="winter">Фон: Зимний лес 🎄</option>
-          <option value="pink">Фон: Розовый 🌸</option>
-          <option value="night">Фон: Ночь 🌙</option>
-        </select>
-        <select id="poseSelect" onchange="renderAll()">
-          <option value="wave">Поза: Приветствие 👋</option>
-          <option value="idle">Поза: Спокойная 🧍</option>
-        </select>
-        <input type="text" id="speechInput" placeholder="Реплика героя..." oninput="renderAll()" />
+  <!-- 2. ОСНОВНОЙ ЭКРАН РЕДАКТОРА -->
+  <div class="app">
+    <div class="top-bar">
+      <div class="pill">🐾 Гача Мими • Lv.2</div>
+      <div style="display:flex; gap:6px;">
+        <button class="png-action" onclick="exportPNG()">📷 PNG</button>
+        <button class="psd-action" onclick="exportPSD()">🎨 PSD (ibis)</button>
       </div>
     </div>
 
-    <div class="editor-panel">
-      <div class="panel-title">Dress Up</div>
-      <div class="tabs" id="categoryTabs"></div>
-      <div class="items-grid" id="itemsGrid"></div>
-      <div class="color-controls">
-        <div class="color-group">Волосы <input type="color" id="hairColor" onchange="updateColor('hairColor', this.value)" /></div>
-        <div class="color-group">Глаза <input type="color" id="eyeColor" onchange="updateColor('eyeColor', this.value)" /></div>
-        <div class="color-group">Одежда <input type="color" id="clothesColor" onchange="updateColor('clothesColor', this.value)" /></div>
-        <div class="color-group">Кожа <input type="color" id="skinColor" onchange="updateColor('skinColor', this.value)" /></div>
+    <div class="workspace">
+      <!-- Левая колонка: Character Slots -->
+      <div class="left-slots">
+        <div class="section-header">Character Slots</div>
+        <div class="slots-list" id="slotsList"></div>
+      </div>
+
+      <!-- Центр: Персонаж -->
+      <div class="center-stage">
+        <div class="stage-tools">
+          <button class="mini-btn" onclick="cycleBg()">🖼️<br>BG</button>
+          <button class="mini-btn" onclick="resetSlot()">🔄<br>Reset</button>
+        </div>
+        <canvas id="charCanvas" width="1000" height="1000"></canvas>
+        <div class="helper-banner" id="helperBanner"></div>
+      </div>
+
+      <!-- Правая колонка: Dress Up -->
+      <div class="right-panel">
+        <div class="dressup-main">
+          <div class="section-header">Dress Up</div>
+          <div class="dressup-grid">
+            <div class="cat-card" onclick="openDrawer('Presets')"><span class="cat-icon">🧍</span>Presets</div>
+            <div class="cat-card" onclick="openDrawer('Body')"><span class="cat-icon">💪</span>Body</div>
+            <div class="cat-card" onclick="openDrawer('Rear Hair')"><span class="cat-icon">💇‍♀️</span>Hair</div>
+            <div class="cat-card" onclick="openDrawer('Face')"><span class="cat-icon">👀</span>Face</div>
+            <div class="cat-card" onclick="openDrawer('Clothes')"><span class="cat-icon">👕</span>Clothes</div>
+            <div class="cat-card" onclick="openDrawer('Other')"><span class="cat-icon">🐱</span>Other</div>
+          </div>
+        </div>
+
+        <!-- Выдвижное окно с сеткой 5x4 и страницами (как на фото 3-10) -->
+        <div class="sub-drawer" id="subDrawer">
+          <div class="drawer-header">
+            <span class="drawer-title" id="drawerTitle">Hairstyle - Rear Hair</span>
+            <button class="close-drawer" onclick="closeDrawer()">✕</button>
+          </div>
+          <div class="grid-5x4" id="grid5x4"></div>
+          <div class="pagination-bar">
+            <button class="page-arrow" onclick="changePage(-1)">‹</button>
+            <div class="page-info" id="pageInfo">Page<br>1/11</div>
+            <button class="page-arrow" onclick="changePage(1)">›</button>
+          </div>
+          <div class="sub-tabs" id="subTabs"></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="bottom-nav">
-    <button class="nav-btn active" id="navHome" onclick="switchMode('home')">🏠 Home</button>
-    <button class="nav-btn" id="navEditor" onclick="switchMode('editor')">👕 Dress Up</button>
-    <button class="nav-btn" id="navStudio" onclick="switchMode('studio')">🎬 Studio</button>
+    <!-- Нижняя панель навигации -->
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showStart()">🏠 Home</button>
+      <button class="nav-item active" onclick="closeDrawer()">👕 Dress Up</button>
+      <button class="nav-item" onclick="toggleStudioMode()">🎬 Studio</button>
+    </div>
   </div>
 
 <script>
-  const defaultAlisa = {
-    name: "Alisa",
-    hairColor: "#24f0db",
-    eyeColor: "#4ade80",
-    clothesColor: "#2d2d30",
-    skinColor: "#ffe8d6",
-    rearHair: "fluffy",
-    backHair: "long",
-    frontHair: "coverEye",
-    ponytail: "twintails",
-    ears: "cat",
-    eyes: "star",
-    mouth: "smile",
-    clothes: "triangleSweater"
+  // Количество страниц как на твоих скриншотах
+  const categoryConfig = {
+    "Presets":    { title: "Presets",              pages: 52, key: "preset",    prefix: "preset",    tabs: ["Presets"] },
+    "Body":       { title: "Body & Pose",          pages: 5,  key: "body",      prefix: "body",      tabs: ["Body"] },
+    "Rear Hair":  { title: "Hairstyle - Rear Hair",pages: 11, key: "rearHair",  prefix: "rear",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Back Hair":  { title: "Hairstyle - Back Hair",pages: 5,  key: "backHair",  prefix: "back",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Front Hair": { title: "Hairstyle - Front Hair",pages: 14,key: "frontHair", prefix: "front",     tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Ponytail":   { title: "Hairstyle - Ponytail", pages: 4,  key: "ponytail",  prefix: "pony",      tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail"] },
+    "Face":       { title: "Face & Eyes",          pages: 10, key: "face",      prefix: "face",      tabs: ["Face"] },
+    "Clothes":    { title: "Clothes",              pages: 12, key: "clothes",   prefix: "clothes",   tabs: ["Clothes"] },
+    "Other":      { title: "Other & Ears",         pages: 8,  key: "other",     prefix: "other",     tabs: ["Other"] }
   };
+
+  // Слоты персонажей (как на 2-м фото: Casper, Alisa...)
+  const defaultSlot = () => ({
+    name: "Alisa",
+    rearHair: 1,
+    backHair: 1,
+    body: 1,
+    clothes: 1,
+    face: 1,
+    frontHair: 1,
+    ponytail: 1,
+    other: 1
+  });
 
   let slots = [
-    JSON.parse(JSON.stringify(defaultAlisa)),
-    { ...defaultAlisa, name: "Mimi", hairColor: "#ff85b3", eyeColor: "#60a5fa", clothesColor: "#f472b6", frontHair: "classic", ears: "bunny", mouth: "cat" },
-    { ...defaultAlisa, name: "Luna", hairColor: "#a78bfa", eyeColor: "#facc15", clothesColor: "#312e81", ponytail: "none", ears: "none" },
-    { ...defaultAlisa, name: "Slot 4", hairColor: "#fb923c", eyeColor: "#34d399", clothesColor: "#475569", rearHair: "short", backHair: "bob" },
-    { ...defaultAlisa, name: "Slot 5", hairColor: "#38bdf8", eyeColor: "#f43f5e", clothesColor: "#1e293b" },
-    { ...defaultAlisa, name: "Slot 6", hairColor: "#f472b6", eyeColor: "#a855f7", clothesColor: "#831843" }
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Alisa" },
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Casper" },
+    { ...defaultSlot(), name: "Casper" }
   ];
 
-  let activeSlot = 0;
-  let currentCategory = "Presets";
-  let currentMode = "home";
+  let activeSlotIdx = 1; // Выбрана Alisa
+  let currentCat = "Rear Hair";
+  let currentPage = 1;
+  let bgIndex = 0;
+  const backgrounds = ["#ffffff", "#e0f2fe", "#fce7f3", "#1e1b4b"];
+  const imgCache = {};
 
-  const categories = {
-    "Presets": [
-      { id: "alisa", label: "Alisa", apply: () => Object.assign(slots[activeSlot], JSON.parse(JSON.stringify(defaultAlisa))) },
-      { id: "mimi", label: "Mimi", apply: () => Object.assign(slots[activeSlot], { hairColor: "#ff85b3", eyeColor: "#60a5fa", clothesColor: "#ec4899", frontHair: "classic", ears: "bunny" }) },
-      { id: "goth", label: "Dark Star", apply: () => Object.assign(slots[activeSlot], { hairColor: "#334155", eyeColor: "#f43f5e", clothesColor: "#0f172a", ears: "cat" }) }
-    ],
-    "Rear Hair": [
-      { id: "fluffy", label: "Пышные" },
-      { id: "short", label: "Короткие" },
-      { id: "spiky", label: "Рваные" }
-    ],
-    "Back Hair": [
-      { id: "long", label: "Длинные" },
-      { id: "bob", label: "Каре" },
-      { id: "none", label: "Нет" }
-    ],
-    "Front Hair": [
-      { id: "coverEye", label: "На глаз" },
-      { id: "classic", label: "Прямая" },
-      { id: "side", label: "На бок" }
-    ],
-    "Ponytail": [
-      { id: "twintails", label: "2 хвостика" },
-      { id: "high", label: "1 хвост" },
-      { id: "none", label: "Нет" }
-    ],
-    "Face": [
-      { id: "star", label: "Звезда", prop: "eyes" },
-      { id: "sparkle", label: "Блик", prop: "eyes" },
-      { id: "smile", label: "Улыбка", prop: "mouth" },
-      { id: "cat", label: "Котик :3", prop: "mouth" },
-      { id: "cute", label: "Милый", prop: "mouth" }
-    ],
-    "Clothes": [
-      { id: "triangleSweater", label: "Свитер" },
-      { id: "hoodie", label: "Худи" },
-      { id: "dress", label: "Платье" }
-    ],
-    "Other": [
-      { id: "cat", label: "Ушки кота", prop: "ears" },
-      { id: "bunny", label: "Ушки зайки", prop: "ears" },
-      { id: "none", label: "Без ушек", prop: "ears" }
-    ]
-  };
-
-  function initSnow() {
-    const container = document.getElementById("snowContainer");
-    for (let i = 0; i < 35; i++) {
-      const flake = document.createElement("div");
-      flake.className = "snowflake";
-      const size = Math.random() * 5 + 3;
-      flake.style.width = size + "px";
-      flake.style.height = size + "px";
-      flake.style.left = Math.random() * 100 + "%";
-      flake.style.animationDuration = (Math.random() * 3 + 3) + "s";
-      flake.style.animationDelay = (Math.random() * 4) + "s";
-      container.appendChild(flake);
-    }
+  function enterGame() {
+    document.getElementById("startScreen").classList.add("hidden");
+    renderCharacter();
+  }
+  function showStart() {
+    document.getElementById("startScreen").classList.remove("hidden");
+  }
+  function cycleBg() {
+    bgIndex = (bgIndex + 1) % backgrounds.length;
+    renderCharacter();
+  }
+  function resetSlot() {
+    slots[activeSlotIdx] = { ...defaultSlot(), name: slots[activeSlotIdx].name };
+    renderGrid();
+    renderCharacter();
+  }
+  function toggleStudioMode() {
+    closeDrawer();
+    cycleBg();
   }
 
-  function drawLayerToCanvas(ctx, char, layerName, pose = "wave") {
-    ctx.save();
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#18181b";
-    ctx.lineWidth = 4;
-    const cx = 250;
-
-    if (layerName === "backHair" && char.backHair !== "none") {
-      ctx.fillStyle = char.hairColor;
-      ctx.beginPath();
-      if (char.backHair === "long") {
-        ctx.moveTo(cx - 75, 160);
-        ctx.quadraticCurveTo(cx - 115, 310, cx - 80, 400);
-        ctx.lineTo(cx - 45, 375);
-        ctx.lineTo(cx, 395);
-        ctx.lineTo(cx + 45, 375);
-        ctx.lineTo(cx + 80, 400);
-        ctx.quadraticCurveTo(cx + 115, 310, cx + 75, 160);
-      } else {
-        ctx.moveTo(cx - 75, 160);
-        ctx.quadraticCurveTo(cx - 95, 250, cx - 65, 290);
-        ctx.lineTo(cx + 65, 290);
-        ctx.quadraticCurveTo(cx + 95, 250, cx + 75, 160);
-      }
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
-
-    if (layerName === "ponytail" && char.ponytail !== "none") {
-      ctx.fillStyle = char.hairColor;
-      if (char.ponytail === "twintails") {
-        ctx.beginPath();
-        ctx.moveTo(cx - 65, 130);
-        ctx.quadraticCurveTo(cx - 155, 110, cx - 170, 145);
-        ctx.quadraticCurveTo(cx - 135, 175, cx - 155, 260);
-        ctx.quadraticCurveTo(cx - 110, 290, cx - 85, 230);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(cx + 65, 130);
-        ctx.quadraticCurveTo(cx + 155, 110, cx + 170, 145);
-        ctx.quadraticCurveTo(cx + 135, 175, cx + 155, 260);
-        ctx.quadraticCurveTo(cx + 110, 290, cx + 85, 230);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(cx + 45, 120);
-        ctx.quadraticCurveTo(cx + 130, 140, cx + 115, 280);
-        ctx.quadraticCurveTo(cx + 75, 260, cx + 60, 180);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      }
-    }
-
-    if (layerName === "body") {
-      ctx.fillStyle = char.skinColor;
-      ctx.beginPath();
-      ctx.rect(cx - 34, 360, 26, 130);
-      ctx.rect(cx + 8, 360, 26, 130);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#3f3f46";
-      ctx.beginPath();
-      ctx.rect(cx - 34, 395, 26, 95);
-      ctx.rect(cx + 8, 395, 26, 95);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "#71717a";
-      for (let y = 408; y < 480; y += 22) {
-        ctx.fillRect(cx - 32, y, 22, 10);
-        ctx.fillRect(cx + 10, y, 22, 10);
-      }
-
-      ctx.fillStyle = char.skinColor;
-      ctx.beginPath();
-      ctx.rect(cx - 62, 275, 22, 75);
-      ctx.fill(); ctx.stroke();
-
-      ctx.save();
-      if (pose === "wave") {
-        ctx.translate(cx + 48, 285);
-        ctx.rotate(-0.65);
-        ctx.beginPath();
-        ctx.rect(-10, -55, 22, 65);
-        ctx.fill(); ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.rect(cx + 40, 275, 22, 75);
-        ctx.fill(); ctx.stroke();
-      }
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.rect(cx - 12, 245, 24, 30);
-      ctx.fill(); ctx.stroke();
-    }
-
-    if (layerName === "clothes") {
-      ctx.fillStyle = char.clothesColor;
-      if (char.clothes === "triangleSweater") {
-        ctx.beginPath();
-        ctx.moveTo(cx - 42, 345);
-        ctx.lineTo(cx - 62, 395);
-        ctx.lineTo(cx + 62, 395);
-        ctx.lineTo(cx + 42, 345);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.rect(cx - 42, 268, 84, 85);
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.rect(cx - 22, 258, 44, 18);
-        ctx.fill(); ctx.stroke();
-
-        ctx.strokeStyle = "#e4e4e7";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(cx, 290);
-        ctx.lineTo(cx - 18, 325);
-        ctx.lineTo(cx + 18, 325);
-        ctx.closePath();
-        ctx.stroke();
-      } else if (char.clothes === "hoodie") {
-        ctx.beginPath();
-        ctx.rect(cx - 48, 268, 96, 105);
-        ctx.fill(); ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(cx - 38, 270);
-        ctx.lineTo(cx - 68, 405);
-        ctx.lineTo(cx + 68, 405);
-        ctx.lineTo(cx + 38, 270);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      }
-    }
-
-    if (layerName === "head") {
-      ctx.fillStyle = char.skinColor;
-      ctx.beginPath();
-      ctx.arc(cx, 185, 72, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = "rgba(255, 130, 160, 0.45)";
-      ctx.beginPath();
-      ctx.ellipse(cx - 38, 212, 14, 7, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 38, 212, 14, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    if (layerName === "face") {
-      const grad = ctx.createLinearGradient(0, 175, 0, 215);
-      grad.addColorStop(0, "#1e293b");
-      grad.addColorStop(0.5, char.eyeColor);
-      grad.addColorStop(1, "#fef08a");
-
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.ellipse(cx - 30, 195, 16, 19, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(cx - 30, 197, 12, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#fff";
-      ctx.beginPath();
-      ctx.arc(cx - 34, 191, 4.5, 0, Math.PI * 2);
-      ctx.arc(cx - 25, 203, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (char.frontHair !== "coverEye") {
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.ellipse(cx + 30, 195, 16, 19, 0, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(cx + 30, 197, 12, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#fff";
-        ctx.beginPath();
-        ctx.arc(cx + 26, 191, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.strokeStyle = "#18181b";
-      ctx.lineWidth = 3.5;
-      if (char.mouth === "smile") {
-        ctx.fillStyle = "#fb7185";
-        ctx.beginPath();
-        ctx.arc(cx, 226, 9, 0, Math.PI);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-      } else if (char.mouth === "cat") {
-        ctx.beginPath();
-        ctx.arc(cx - 5, 226, 5, 0, Math.PI);
-        ctx.arc(cx + 5, 226, 5, 0, Math.PI);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(cx, 226, 6, 0.2, Math.PI - 0.2);
-        ctx.stroke();
-      }
-    }
-
-    if (layerName === "frontHair") {
-      ctx.fillStyle = char.hairColor;
-      if (char.ears === "cat") {
-        ctx.beginPath();
-        ctx.moveTo(cx - 65, 130); ctx.lineTo(cx - 75, 78); ctx.lineTo(cx - 25, 110);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = "#fbcfe8";
-        ctx.beginPath();
-        ctx.moveTo(cx - 60, 122); ctx.lineTo(cx - 66, 92); ctx.lineTo(cx - 35, 112);
-        ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = char.hairColor;
-        ctx.beginPath();
-        ctx.moveTo(cx + 65, 130); ctx.lineTo(cx + 75, 78); ctx.lineTo(cx + 25, 110);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = "#fbcfe8";
-        ctx.beginPath();
-        ctx.moveTo(cx + 60, 122); ctx.lineTo(cx + 66, 92); ctx.lineTo(cx + 35, 112);
-        ctx.closePath(); ctx.fill();
-      } else if (char.ears === "bunny") {
-        ctx.beginPath();
-        ctx.ellipse(cx - 45, 75, 14, 42, -0.2, 0, Math.PI * 2);
-        ctx.ellipse(cx + 45, 75, 14, 42, 0.2, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-      }
-
-      ctx.fillStyle = char.hairColor;
-      ctx.beginPath();
-      ctx.arc(cx, 175, 76, Math.PI, 0);
-      if (char.frontHair === "coverEye") {
-        ctx.lineTo(cx + 82, 245); ctx.lineTo(cx + 58, 225); ctx.lineTo(cx + 55, 220);
-        ctx.lineTo(cx - 8, 220); ctx.lineTo(cx - 12, 185); ctx.lineTo(cx - 58, 215); ctx.lineTo(cx - 82, 245);
-      } else {
-        ctx.lineTo(cx + 82, 235); ctx.lineTo(cx + 48, 190); ctx.lineTo(cx, 195);
-        ctx.lineTo(cx - 48, 190); ctx.lineTo(cx - 82, 235);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, 102);
-      ctx.quadraticCurveTo(cx + 35, 75, cx + 52, 105);
-      ctx.quadraticCurveTo(cx + 20, 95, cx - 5, 112);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-    }
-
-    ctx.restore();
+  // Загрузка картинок из папки assets/
+  function getImg(path) {
+    return new Promise(resolve => {
+      if (!path) return resolve(null);
+      if (imgCache[path]) return resolve(imgCache[path]);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { imgCache[path] = img; resolve(img); };
+      img.onerror = () => resolve(null);
+      img.src = path;
+    });
   }
 
-  function drawBackground(ctx, w, h, bgType) {
-    if (bgType === "winter") {
-      const sky = ctx.createLinearGradient(0, 0, 0, h);
-      sky.addColorStop(0, "#5d8cb3"); sky.addColorStop(0.7, "#a5cde8");
-      sky.addColorStop(0.7, "#f0f9ff"); sky.addColorStop(1, "#ffffff");
-      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = "#52796f";
-      ctx.beginPath();
-      ctx.moveTo(w / 2, 60); ctx.lineTo(w / 2 - 120, 380); ctx.lineTo(w / 2 + 120, 380);
-      ctx.closePath(); ctx.fill();
-    } else if (bgType === "pink") {
-      ctx.fillStyle = "#ffe4e6"; ctx.fillRect(0, 0, w, h);
-    } else if (bgType === "night") {
-      ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, w, h);
-    } else {
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
-    }
-  }
-
-  function renderCharacter(ctx, char, pose = "wave") {
-    const layers = ["backHair", "ponytail", "body", "clothes", "head", "face", "frontHair"];
-    layers.forEach(layer => drawLayerToCanvas(ctx, char, layer, pose));
-  }
-
-  function renderAll() {
-    const char = slots[activeSlot];
-    const canvas = document.getElementById("previewCanvas");
+  // Отрисовка персонажа по слоям
+  async function renderCharacter() {
+    const canvas = document.getElementById("charCanvas");
     const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, 1000, 1000);
 
-    const bg = currentMode === "studio" ? document.getElementById("bgSelect").value : "white";
-    const pose = currentMode === "studio" ? document.getElementById("poseSelect").value : "wave";
-
-    drawBackground(ctx, canvas.width, canvas.height, bg);
-    renderCharacter(ctx, char, pose);
-
-    const speech = document.getElementById("speechInput").value.trim();
-    if (currentMode === "studio" && speech) {
-      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#18181b"; ctx.lineWidth = 3;
-      ctx.fillRect(90, 20, 320, 44); ctx.strokeRect(90, 20, 320, 44);
-      ctx.fillStyle = "#18181b"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(speech, 250, 48);
+    // Фон
+    if (backgrounds[bgIndex] !== "#ffffff") {
+      ctx.fillStyle = backgrounds[bgIndex];
+      ctx.fillRect(0, 0, 1000, 1000);
     }
 
-    const homeCanvas = document.getElementById("homeCanvas");
-    const hCtx = homeCanvas.getContext("2d");
-    hCtx.clearRect(0, 0, homeCanvas.width, homeCanvas.height);
-    hCtx.save();
-    hCtx.scale(0.6, 0.6);
-    renderCharacter(hCtx, slots[0], "wave");
-    hCtx.restore();
+    const s = slots[activeSlotIdx];
+    const layerOrder = [
+      { file: s.rearHair ? `assets/rear_${s.rearHair}.png` : null },
+      { file: s.ponytail ? `assets/pony_${s.ponytail}.png` : null },
+      { file: s.backHair ? `assets/back_${s.backHair}.png` : null },
+      { file: s.body     ? `assets/body_${s.body}.png`     : null },
+      { file: s.clothes  ? `assets/clothes_${s.clothes}.png` : null },
+      { file: s.face     ? `assets/face_${s.face}.png`     : null },
+      { file: s.frontHair? `assets/front_${s.frontHair}.png`: null },
+      { file: s.other    ? `assets/other_${s.other}.png`   : null }
+    ];
+
+    let drawnAny = false;
+    for (const layer of layerOrder) {
+      const img = await getImg(layer.file);
+      if (img) {
+        ctx.drawImage(img, 0, 0, 1000, 1000);
+        drawnAny = true;
+      }
+    }
+
+    // Если слои ещё не загружены в папку assets/, показываем hero_full.png или подсказку
+    const banner = document.getElementById("helperBanner");
+    if (!drawnAny) {
+      const fallback = await getImg("hero_full.png");
+      if (fallback) {
+        ctx.drawImage(fallback, 0, 0, 1000, 1000);
+        banner.style.display = "block";
+        banner.textContent = "Сейчас показана hero_full.png. Загрузи слои в assets/ (front_1.png, rear_1.png и др.) для кастомизации!";
+      } else {
+        banner.style.display = "block";
+        banner.textContent = "Загрузи в GitHub файлы hero_full.png или слои в папку assets/ из ibisPaint X";
+      }
+    } else {
+      banner.style.display = "none";
+    }
   }
 
-  function downloadPNG() {
-    const canvas = document.getElementById("previewCanvas");
+  // Слоты слева
+  function renderSlots() {
+    const list = document.getElementById("slotsList");
+    list.innerHTML = "";
+    slots.forEach((slot, idx) => {
+      const div = document.createElement("div");
+      div.className = "slot-item" + (idx === activeSlotIdx ? " active" : "");
+      div.innerHTML = `
+        <div class="slot-thumb">
+          <img src="hero_full.png" onerror="this.style.display='none'" />
+        </div>
+        <div class="slot-label">${slot.name}</div>
+      `;
+      div.onclick = () => {
+        activeSlotIdx = idx;
+        renderSlots();
+        renderGrid();
+        renderCharacter();
+      };
+      list.appendChild(div);
+    });
+  }
+
+  // Открыть подменю с сеткой 5x4
+  function openDrawer(cat) {
+    currentCat = cat;
+    currentPage = 1;
+    document.getElementById("subDrawer").classList.add("open");
+    renderDrawer();
+  }
+
+  function closeDrawer() {
+    document.getElementById("subDrawer").classList.remove("open");
+  }
+
+  function changePage(delta) {
+    const maxPages = categoryConfig[currentCat].pages;
+    currentPage += delta;
+    if (currentPage < 1) currentPage = maxPages;
+    if (currentPage > maxPages) currentPage = 1;
+    renderDrawer();
+  }
+
+  function renderDrawer() {
+    const cfg = categoryConfig[currentCat];
+    document.getElementById("drawerTitle").textContent = cfg.title;
+    document.getElementById("pageInfo").innerHTML = `Page<br>${currentPage}/${cfg.pages}`;
+
+    // Нижние подвкладки (Rear Hair, Back Hair, Front Hair, Ponytail)
+    const tabsBox = document.getElementById("subTabs");
+    tabsBox.innerHTML = "";
+    cfg.tabs.forEach(tabName => {
+      const btn = document.createElement("button");
+      btn.className = "sub-tab" + (tabName === currentCat ? " active" : "");
+      btn.textContent = tabName.replace(" Hair", "");
+      btn.onclick = () => openDrawer(tabName);
+      tabsBox.appendChild(btn);
+    });
+
+    renderGrid();
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("grid5x4");
+    grid.innerHTML = "";
+    const cfg = categoryConfig[currentCat];
+    const startIdx = (currentPage - 1) * 20;
+
+    for (let i = 0; i < 20; i++) {
+      const itemId = startIdx + i; // 0 = пусто (как первая ячейка в Gacha Life)
+      const cell = document.createElement("div");
+      const isSelected = slots[activeSlotIdx][cfg.key] === itemId;
+      cell.className = "part-cell" + (isSelected ? " selected" : "");
+
+      if (itemId === 0) {
+        cell.textContent = "";
+      } else {
+        const imgPath = `assets/${cfg.prefix}_${itemId}.png`;
+        cell.innerHTML = `<img src="${imgPath}" onerror="this.outerHTML='<span>#${itemId}</span>'">`;
+      }
+
+      cell.onclick = () => {
+        slots[activeSlotIdx][cfg.key] = itemId;
+        renderGrid();
+        renderCharacter();
+      };
+      grid.appendChild(cell);
+    }
+  }
+
+  // Экспорт в PNG
+  function exportPNG() {
+    const canvas = document.getElementById("charCanvas");
     const link = document.createElement("a");
-    link.download = `${slots[activeSlot].name || "gacha-mimi"}.png`;
+    link.download = `${slots[activeSlotIdx].name}_gacha_mimi.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
 
-  function downloadPSD() {
+  // Экспорт в многослойный PSD для ibisPaint X
+  async function exportPSD() {
     if (!window.agPsd) {
-      alert("Библиотека PSD загружается, нажми ещё раз через пару секунд!");
+      alert("Библиотека PSD загружается, нажми ещё раз через 2 секунды!");
       return;
     }
-    const char = slots[activeSlot];
-    const pose = currentMode === "studio" ? document.getElementById("poseSelect").value : "wave";
-    const layerSpecs = [
-      { id: "backHair", title: "1. Back Hair" },
-      { id: "ponytail", title: "2. Ponytail" },
-      { id: "body", title: "3. Body" },
-      { id: "clothes", title: "4. Clothes" },
-      { id: "head", title: "5. Head" },
-      { id: "face", title: "6. Face" },
-      { id: "frontHair", title: "7. Front Hair" }
+    const s = slots[activeSlotIdx];
+    const layers = [
+      { name: "1. Rear Hair",  file: s.rearHair  ? `assets/rear_${s.rearHair}.png`   : null },
+      { name: "2. Ponytail",   file: s.ponytail  ? `assets/pony_${s.ponytail}.png`   : null },
+      { name: "3. Back Hair",  file: s.backHair  ? `assets/back_${s.backHair}.png`   : null },
+      { name: "4. Body",       file: s.body      ? `assets/body_${s.body}.png`       : null },
+      { name: "5. Clothes",    file: s.clothes   ? `assets/clothes_${s.clothes}.png` : null },
+      { name: "6. Face",       file: s.face      ? `assets/face_${s.face}.png`       : null },
+      { name: "7. Front Hair", file: s.frontHair ? `assets/front_${s.frontHair}.png` : null },
+      { name: "8. Other",      file: s.other     ? `assets/other_${s.other}.png`     : null }
     ];
 
-    const children = layerSpecs.map(spec => {
+    const children = [];
+    for (const l of layers) {
+      const img = await getImg(l.file);
+      if (!img) continue;
       const c = document.createElement("canvas");
-      c.width = 500; c.height = 560;
-      const ctx = c.getContext("2d");
-      drawLayerToCanvas(ctx, char, spec.id, pose);
-      return { name: spec.title, canvas: c };
-    });
+      c.width = 1000; c.height = 1000;
+      c.getContext("2d").drawImage(img, 0, 0, 1000, 1000);
+      children.push({ name: l.name, canvas: c });
+    }
 
-    const buffer = agPsd.writePsd({ width: 500, height: 560, children });
+    if (children.length === 0) {
+      alert("Сначала загрузи прозрачные слои PNG в папку assets/ на GitHub!");
+      return;
+    }
+
+    const buffer = agPsd.writePsd({ width: 1000, height: 1000, children });
     const blob = new Blob([buffer], { type: "application/octet-stream" });
     const link = document.createElement("a");
-    link.download = `${char.name || "gacha-mimi"}_ibisPaint.psd`;
+    link.download = `${s.name}_ibisPaint.psd`;
     link.href = URL.createObjectURL(blob);
     link.click();
   }
 
-  function renderSlots() {
-    const grid = document.getElementById("slotsGrid");
-    grid.innerHTML = "";
-    slots.forEach((s, idx) => {
-      const card = document.createElement("div");
-      card.className = "slot-card" + (idx === activeSlot ? " active" : "");
-      card.innerHTML = `<div class="slot-avatar" style="background:${s.hairColor}33">🐱</div><div class="slot-name">${s.name}</div>`;
-      card.onclick = () => {
-        activeSlot = idx; syncColors(); renderSlots(); renderItems(); renderAll();
-      };
-      grid.appendChild(card);
-    });
-  }
-
-  function renderTabs() {
-    const tabs = document.getElementById("categoryTabs");
-    tabs.innerHTML = "";
-    Object.keys(categories).forEach(cat => {
-      const btn = document.createElement("button");
-      btn.className = "tab-btn" + (cat === currentCategory ? " active" : "");
-      btn.textContent = cat;
-      btn.onclick = () => { currentCategory = cat; renderTabs(); renderItems(); };
-      tabs.appendChild(btn);
-    });
-  }
-
-  function renderItems() {
-    const grid = document.getElementById("itemsGrid");
-    grid.innerHTML = "";
-    const char = slots[activeSlot];
-    categories[currentCategory].forEach(item => {
-      const cell = document.createElement("div");
-      const propKey = item.prop || (
-        currentCategory === "Rear Hair" ? "rearHair" :
-        currentCategory === "Back Hair" ? "backHair" :
-        currentCategory === "Front Hair" ? "frontHair" :
-        currentCategory === "Ponytail" ? "ponytail" :
-        currentCategory === "Clothes" ? "clothes" : null
-      );
-      const isSelected = propKey && char[propKey] === item.id;
-      cell.className = "item-cell" + (isSelected ? " selected" : "");
-      cell.textContent = item.label;
-      cell.onclick = () => {
-        if (item.apply) { item.apply(); syncColors(); }
-        else if (propKey) { char[propKey] = item.id; }
-        renderSlots(); renderItems(); renderAll();
-      };
-      grid.appendChild(cell);
-    });
-  }
-
-  function updateColor(key, val) {
-    slots[activeSlot][key] = val; renderSlots(); renderAll();
-  }
-
-  function syncColors() {
-    const c = slots[activeSlot];
-    document.getElementById("hairColor").value = c.hairColor;
-    document.getElementById("eyeColor").value = c.eyeColor;
-    document.getElementById("clothesColor").value = c.clothesColor;
-    document.getElementById("skinColor").value = c.skinColor;
-  }
-
-  function switchMode(mode) {
-    currentMode = mode;
-    document.getElementById("homeScreen").classList.toggle("hidden", mode !== "home");
-    document.getElementById("studioControls").classList.toggle("visible", mode === "studio");
-    document.getElementById("navHome").classList.toggle("active", mode === "home");
-    document.getElementById("navEditor").classList.toggle("active", mode === "editor");
-    document.getElementById("navStudio").classList.toggle("active", mode === "studio");
-    renderAll();
-  }
-
-  initSnow(); syncColors(); renderSlots(); renderTabs(); renderItems(); renderAll();
+  renderSlots();
+  renderCharacter();
 </script>
 </body>
 </html>
