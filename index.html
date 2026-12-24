@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; -webkit-user-select: none; user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #11131f; color: #fff; }
 
-    /* Принудительный альбомный (горизонтальный) экран на вертикальном телефоне */
+    /* Альбомный (горизонтальный) режим на телефоне */
     .game-viewport {
       position: fixed;
       inset: 0;
@@ -32,36 +32,48 @@
       }
     }
 
-    /* ================= СТАРТОВЫЙ ЭКРАН ================= */
+    /* ================= ЗИМНИЙ СТАРТОВЫЙ ЭКРАН (Как на фото, без чужих героев) ================= */
     .start-screen {
       position: absolute; inset: 0; z-index: 100;
-      background: linear-gradient(180deg, #5685b5 0%, #98c5e9 65%, #e6f2fa 65%, #ffffff 100%);
+      background: linear-gradient(180deg, #5484b4 0%, #86b8e0 55%, #cce5f6 78%, #eef7fc 100%);
       display: flex; flex-direction: column; justify-content: space-between; padding: 14px 28px;
-      cursor: pointer;
+      cursor: pointer; overflow: hidden;
     }
     .start-screen.hidden { display: none; }
-    .start-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 2; }
+
+    /* Векторный зимний фон с ёлкой, сугробами и порталом с силуэтами города */
+    .winter-bg-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
+    }
+
+    .start-top { display: flex; justify-content: space-between; align-items: flex-start; z-index: 3; }
     .game-logo {
-      font-size: 42px; font-weight: 900; color: #fff; letter-spacing: 1px;
-      -webkit-text-stroke: 2px #4a3b69; text-shadow: 0 4px 0 #4a3b69, 0 0 15px rgba(255,255,255,0.8);
+      font-size: 44px; font-weight: 900; color: #fff; letter-spacing: 1px;
+      -webkit-text-stroke: 2.5px #574578; text-shadow: 0 4px 0 #574578, 0 0 18px rgba(255,255,255,0.9);
       line-height: 1;
     }
-    .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #000; margin-bottom: 2px; }
+    .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #1e293b; margin-bottom: 2px; }
     .restore-btn {
       background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px;
-      padding: 5px 14px; font-weight: 700; font-size: 12px;
+      padding: 5px 14px; font-weight: 700; font-size: 12px; box-shadow: 0 2px 0 #334155;
     }
+
+    /* Круглый портал с Мимикой */
     .start-portal {
-      position: absolute; left: 16%; top: 30%; width: 185px; height: 185px;
-      border-radius: 50%; border: 6px solid #5c6b9c; background: rgba(255,255,255,0.75);
-      display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 2;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      position: absolute; left: 16%; top: 27%; width: 205px; height: 205px;
+      border-radius: 50%; border: 6px solid #596996;
+      background: linear-gradient(180deg, #a7d0f0 0%, #dceefa 65%, #e8f4fc 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 3;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.25);
     }
-    .start-portal img { width: 118%; height: 118%; object-fit: contain; margin-top: 10px; }
+    .start-portal img {
+      position: relative; z-index: 2; width: 108%; height: 108%; object-fit: contain; margin-top: 12px;
+    }
+
     .tap-start {
-      z-index: 2; text-align: center; font-size: 28px; font-weight: 900; color: #fff;
-      -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154;
-      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 4px;
+      z-index: 3; text-align: center; font-size: 30px; font-weight: 900; color: #fff;
+      -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154, 0 0 12px rgba(255,255,255,0.8);
+      animation: pulse 1.4s infinite ease-in-out; margin-bottom: 6px;
     }
     @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
@@ -106,6 +118,7 @@
     .slot-thumb {
       width: 100%; height: 42px; background: #cbd5e1; border-radius: 4px;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 16px; color: #64748b; font-weight: 900;
     }
     .slot-thumb img { width: 100%; height: 100%; object-fit: contain; }
     .slot-label {
@@ -206,7 +219,63 @@
 <body>
 
 <div class="game-viewport">
+  <!-- 1. ЗИМНИЙ СТАРТОВЫЙ ЭКРАН (Срисованный фон без чужих персонажей) -->
   <div class="start-screen" id="startScreen" onclick="enterGame()">
+    <svg class="winter-bg-svg" viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice">
+      <!-- Мягкие снежные блики в небе -->
+      <circle cx="120" cy="80" r="95" fill="#ffffff" opacity="0.14"/>
+      <circle cx="480" cy="60" r="110" fill="#ffffff" opacity="0.16"/>
+      <circle cx="790" cy="110" r="120" fill="#ffffff" opacity="0.14"/>
+      <circle cx="310" cy="180" r="70" fill="#ffffff" opacity="0.12"/>
+      
+      <!-- Снежинки -->
+      <circle cx="90" cy="150" r="4" fill="#fff" opacity="0.85"/>
+      <circle cx="210" cy="65" r="3.5" fill="#fff" opacity="0.8"/>
+      <circle cx="430" cy="140" r="5" fill="#fff" opacity="0.9"/>
+      <circle cx="560" cy="95" r="4" fill="#fff" opacity="0.85"/>
+      <circle cx="720" cy="70" r="4.5" fill="#fff" opacity="0.9"/>
+      <circle cx="840" cy="210" r="4" fill="#fff" opacity="0.8"/>
+      <circle cx="650" cy="240" r="3.5" fill="#fff" opacity="0.8"/>
+
+      <!-- Задние снежные холмы и деревья -->
+      <ellipse cx="180" cy="340" rx="280" ry="90" fill="#b7d8f0"/>
+      <ellipse cx="720" cy="330" rx="320" ry="100" fill="#a8cde8"/>
+
+      <!-- Наряженная новогодняя ёлка на фоне слева-вверху от портала -->
+      <g transform="translate(310, 45)">
+        <polygon points="80,0 25,85 135,85" fill="#5b8b87" opacity="0.7"/>
+        <polygon points="80,45 10,145 150,145" fill="#4f7d79" opacity="0.75"/>
+        <polygon points="80,95 -10,210 170,210" fill="#446f6b" opacity="0.8"/>
+        <!-- Гирлянды и огоньки -->
+        <path d="M45,75 Q80,95 115,75" fill="none" stroke="#fef08a" stroke-width="3" opacity="0.8"/>
+        <path d="M25,130 Q80,155 135,130" fill="none" stroke="#fbcfe8" stroke-width="3" opacity="0.8"/>
+        <circle cx="65" cy="65" r="4" fill="#fde047"/>
+        <circle cx="98" cy="78" r="4" fill="#f472b6"/>
+        <circle cx="50" cy="120" r="5" fill="#38bdf8"/>
+        <circle cx="110" cy="125" r="5" fill="#fde047"/>
+        <circle cx="80" cy="160" r="5" fill="#fb7185"/>
+      </g>
+
+      <!-- Силуэты домиков и ёлок вокруг круглого портала -->
+      <g transform="translate(245, 222)" fill="#596996">
+        <circle cx="0" cy="0" r="108" fill="none" stroke="#596996" stroke-width="10"/>
+        <!-- Домики и башенки по дуге -->
+        <rect x="-112" y="-35" width="18" height="35" transform="rotate(-18 -103 -17)"/>
+        <polygon points="-115,-35 -103,-52 -91,-35" transform="rotate(-18 -103 -35)"/>
+        <rect x="-92" y="-75" width="22" height="40" transform="rotate(-35 -81 -55)"/>
+        <rect x="-55" y="-110" width="20" height="35" transform="rotate(-18 -45 -92)"/>
+        <polygon points="-58,-110 -45,-128 -32,-110" transform="rotate(-18 -45 -110)"/>
+        <polygon points="-10,-105 0,-132 10,-105"/>
+        <polygon points="15,-102 26,-126 36,-100"/>
+        <rect x="48" y="-105" width="18" height="32" transform="rotate(22 57 -89)"/>
+        <polygon points="75,-82 88,-104 98,-76"/>
+      </g>
+
+      <!-- Передние белые сугробы -->
+      <path d="M0,330 Q260,295 520,335 T900,315 L900,450 L0,450 Z" fill="#e8f4fc"/>
+      <path d="M0,365 Q340,340 640,375 T900,355 L900,450 L0,450 Z" fill="#ffffff"/>
+    </svg>
+
     <div class="start-top">
       <div>
         <div class="version-tag">v.1.0 • Гача Мими</div>
@@ -215,13 +284,25 @@
       <div class="restore-btn">Restore Data</div>
     </div>
 
+    <!-- Круглый портал с фонтаном и твоей Мимикой -->
     <div class="start-portal">
+      <svg viewBox="0 0 200 200" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;">
+        <rect x="0" y="135" width="200" height="65" fill="#d5eaf7"/>
+        <!-- Фонтан на заднем плане портала -->
+        <g transform="translate(115, 78)" fill="#b8d8ee" opacity="0.85">
+          <ellipse cx="35" cy="58" rx="34" ry="8"/>
+          <rect x="29" y="25" width="12" height="33"/>
+          <ellipse cx="35" cy="25" rx="22" ry="6"/>
+          <path d="M35,20 Q20,5 12,24 M35,20 Q50,5 58,24" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+        </g>
+      </svg>
       <img id="portalHeroImg" alt="Мимика" />
     </div>
 
     <div class="tap-start">Tap Screen to Start!</div>
   </div>
 
+  <!-- 2. ОСНОВНОЙ ЭКРАН РЕДАКТОРА -->
   <div class="app">
     <div class="top-bar">
       <div class="pill">🐾 Гача Мими • Lv.2</div>
@@ -298,8 +379,9 @@
     "Other":      { title: "Other & Ears",          pages: 8,  key: "other",     prefix: "other",   tabs: ["Other"] }
   };
 
-  const defaultSlot = () => ({
-    name: "Мимика",
+  const makeSlot = (name, isMimi = false) => ({
+    name,
+    isMimi,
     rearHair: 1,
     backHair: 1,
     body: 1,
@@ -310,18 +392,19 @@
     other: 1
   });
 
+  // Мимика только в первом слоте, остальные слоты чистые
   let slots = [
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Мимика" },
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Casper" },
-    { ...defaultSlot(), name: "Casper" }
+    makeSlot("Мимика", true),
+    makeSlot("Slot 2", false),
+    makeSlot("Slot 3", false),
+    makeSlot("Slot 4", false),
+    makeSlot("Slot 5", false),
+    makeSlot("Slot 6", false),
+    makeSlot("Slot 7", false),
+    makeSlot("Slot 8", false)
   ];
 
-  let activeSlotIdx = 1;
+  let activeSlotIdx = 0;
   let currentCat = "Rear Hair";
   let currentPage = 1;
   let bgIndex = 0;
@@ -340,7 +423,8 @@
     renderCharacter();
   }
   function resetSlot() {
-    slots[activeSlotIdx] = { ...defaultSlot(), name: slots[activeSlotIdx].name };
+    const cur = slots[activeSlotIdx];
+    slots[activeSlotIdx] = makeSlot(cur.name, cur.isMimi);
     renderGrid();
     renderCharacter();
   }
@@ -392,7 +476,7 @@
       }
     }
 
-    if (!drawnAny) {
+    if (!drawnAny && s.isMimi) {
       const fallback = await getImg(HERO_URL);
       if (fallback) {
         ctx.drawImage(fallback, 0, 0, 1000, 1000);
@@ -408,7 +492,7 @@
       div.className = "slot-item" + (idx === activeSlotIdx ? " active" : "");
       div.innerHTML = `
         <div class="slot-thumb">
-          <img src="${HERO_URL}" onerror="this.style.display='none'" />
+          ${slot.isMimi ? `<img src="${HERO_URL}" />` : `+`}
         </div>
         <div class="slot-label">${slot.name}</div>
       `;
@@ -522,7 +606,7 @@
       children.push({ name: l.name, canvas: c });
     }
 
-    if (children.length === 0) {
+    if (children.length === 0 && s.isMimi) {
       const hero = await getImg(HERO_URL);
       if (hero) {
         const c = document.createElement("canvas");
