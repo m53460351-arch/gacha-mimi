@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -20,7 +20,7 @@
     .version-tag { font-size: 13px; font-weight: 800; color: #fff; text-shadow: 1px 1px 2px #1e293b; }
     .restore-btn { background: #e2e8f0; color: #1e293b; border: 2px solid #334155; border-radius: 6px; padding: 5px 14px; font-weight: 700; font-size: 12px; }
     .start-portal { position: absolute; left: 16%; top: 27%; width: 195px; height: 195px; border-radius: 50%; border: 6px solid #596996; background: #d5eaf7; display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 3; }
-    .start-portal img { position: relative; z-index: 2; width: 108%; height: 108%; object-fit: contain; margin-top: 12px; }
+    .start-portal canvas { position: relative; z-index: 2; width: 112%; height: 112%; object-fit: contain; margin-top: 10px; }
     .tap-start { z-index: 3; text-align: center; font-size: 28px; font-weight: 900; color: #fff; -webkit-text-stroke: 2px #2b3154; text-shadow: 0 4px 0 #2b3154; }
     .app { display: flex; flex-direction: column; width: 100%; height: 100%; background: #fff; }
     .top-bar { height: 34px; background: #4c568c; border-bottom: 2px solid #242947; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; flex-shrink: 0; }
@@ -96,7 +96,9 @@
       <div><div class="version-tag">v.1.0 • Гача Мими</div><div class="game-logo">Гача Мими</div></div>
       <div class="restore-btn">Restore Data</div>
     </div>
-    <div class="start-portal"><img id="portalHeroImg" alt="Мимика" /></div>
+    <div class="start-portal">
+      <canvas id="portalCanvas" width="400" height="400"></canvas>
+    </div>
     <div class="tap-start">Tap Screen to Start!</div>
   </div>
 
@@ -168,8 +170,9 @@
 </div>
 
 <script>
-  const HERO_URL = encodeURIComponent("Мимика_20261224151837.png");
-  document.getElementById("portalHeroImg").src = HERO_URL;
+  // Автоматическая загрузка всех 17 слоёв из репозитория GitHub
+  let uploadedLayers = []; // { name, img }
+  let compositeMimiDataUrl = "";
 
   const categoryConfig = {
     "Rear Hair":  { title: "Hairstyle - Rear Hair",  pages: 11, key: "rearHair",  tabs: ["Rear Hair", "Back Hair", "Front Hair", "Ponytail", "Ahoge"] },
@@ -183,22 +186,64 @@
     "Body":       { title: "Body & Pose",            pages: 2,  key: "body",      tabs: ["Body"] }
   };
 
-  const makeSlot = (name, useOriginalPng = false) => ({
-    name, useOriginalPng, hairColor: "#24f5dc", shirtColor: "#3b3b40", eyeColor: "#4ade80", skinColor: "#ffe8d6",
+  const makeSlot = (name, use17Layers = false) => ({
+    name, use17Layers, hairColor: "#24f5dc", shirtColor: "#3b3b40", eyeColor: "#4ade80", skinColor: "#ffe8d6",
     rearHair: 13, backHair: 12, frontHair: 17, ponytail: 13, ahoge: 6, shirt: 1, other: 1, face: 1, body: 1
   });
 
   let slots = [
-    makeSlot("Мимика (Арт)", true),
-    makeSlot("Мимика (Мод)", false),
+    makeSlot("Мимика (17 сл.)", true),
+    makeSlot("Мод Редактор", false),
     makeSlot("Slot 3", false),
     makeSlot("Slot 4", false),
     makeSlot("Slot 5", false),
     makeSlot("Slot 6", false)
   ];
 
-  let activeSlotIdx = 1, currentCat = "Rear Hair", currentPage = 1, bgIndex = 0, zoomed = false;
+  let activeSlotIdx = 0, currentCat = "Rear Hair", currentPage = 1, bgIndex = 0, zoomed = false;
   const backgrounds = ["#ffffff", "#e0f2fe", "#fce7f3", "#1e1b4b"];
+
+  function loadImage(src) {
+    return new Promise(r => {
+      if (!src) return r(null);
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = () => r(img); img.onerror = () => r(null); img.src = src;
+    });
+  }
+
+  // Получаем все 17 PNG-файлов из репозитория автоматически
+  async function loadAll17LayersFromGitHub() {
+    try {
+      const res = await fetch("https://github.com");
+      const files = await res.json();
+      if (!Array.isArray(files)) return;
+
+      const pngFiles = files
+        .filter(f => f.name.toLowerCase().endsWith(".png"))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const loaded = [];
+      for (const f of pngFiles) {
+        const img = await loadImage(encodeURIComponent(f.name));
+        if (img) loaded.push({ name: f.name, img });
+      }
+      uploadedLayers = loaded;
+
+      // Рисуем собранную из 17 слоёв Мимику на стартовый портал и в миниатюру слота
+      if (uploadedLayers.length > 0) {
+        const pCanvas = document.getElementById("portalCanvas");
+        const pCtx = pCanvas.getContext("2d");
+        pCtx.clearRect(0, 0, 400, 400);
+        uploadedLayers.forEach(l => pCtx.drawImage(l.img, 0, 0, 400, 400));
+        compositeMimiDataUrl = pCanvas.toDataURL("image/png");
+      }
+
+      renderSlots();
+      renderCharacter();
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   function buildPartSVG(cat, id, s, isThumb = false) {
     if (id === 0) return "";
@@ -285,24 +330,21 @@
   }
 
   function svgToDataUrl(svgStr) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr); }
-  function loadImage(src) {
-    return new Promise(r => {
-      if (!src) return r(null);
-      const img = new Image(); img.crossOrigin = "anonymous";
-      img.onload = () => r(img); img.onerror = () => r(null); img.src = src;
-    });
-  }
 
   async function renderCharacter() {
     const canvas = document.getElementById("charCanvas"), ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, 1000, 1000);
     if (backgrounds[bgIndex] !== "#ffffff") { ctx.fillStyle = backgrounds[bgIndex]; ctx.fillRect(0, 0, 1000, 1000); }
     const s = slots[activeSlotIdx];
-    if (s.useOriginalPng) {
-      const hero = await loadImage(HERO_URL);
-      if (hero) ctx.drawImage(hero, 0, 0, 1000, 1000);
+
+    // Если активен слот с твоими 17 слоями — рисуем их все друг на друга!
+    if (s.use17Layers) {
+      for (const layer of uploadedLayers) {
+        ctx.drawImage(layer.img, 0, 0, 1000, 1000);
+      }
       return;
     }
+
     const layers = [
       { cat: "Back Hair", id: s.backHair }, { cat: "Ponytail", id: s.ponytail }, { cat: "Rear Hair", id: s.rearHair },
       { cat: "Body", id: s.body }, { cat: "Shirt", id: s.shirt }, { cat: "Face", id: s.face },
@@ -319,9 +361,9 @@
   function showStart() { document.getElementById("startScreen").classList.remove("hidden"); }
   function cycleBg() { bgIndex = (bgIndex + 1) % backgrounds.length; renderCharacter(); }
   function toggleZoom() { zoomed = !zoomed; document.getElementById("charCanvas").style.transform = zoomed ? "scale(1.45) translateY(12%)" : "scale(1)"; }
-  function toggleOriginalMimi() { slots[activeSlotIdx].useOriginalPng = !slots[activeSlotIdx].useOriginalPng; renderSlots(); renderCharacter(); }
-  function resetSlot() { const c = slots[activeSlotIdx]; slots[activeSlotIdx] = makeSlot(c.name, c.useOriginalPng); syncColorPickers(); renderGrid(); renderCharacter(); }
-  function changeColor(p, v) { slots[activeSlotIdx].useOriginalPng = false; slots[activeSlotIdx][p] = v; renderGrid(); renderCharacter(); }
+  function toggleOriginalMimi() { slots[activeSlotIdx].use17Layers = !slots[activeSlotIdx].use17Layers; renderSlots(); renderCharacter(); }
+  function resetSlot() { const c = slots[activeSlotIdx]; slots[activeSlotIdx] = makeSlot(c.name, c.use17Layers); syncColorPickers(); renderGrid(); renderCharacter(); }
+  function changeColor(p, v) { slots[activeSlotIdx].use17Layers = false; slots[activeSlotIdx][p] = v; renderGrid(); renderCharacter(); }
   function syncColorPickers() {
     const s = slots[activeSlotIdx];
     document.getElementById("hairColorPicker").value = s.hairColor;
@@ -334,7 +376,7 @@
     slots.forEach((slot, idx) => {
       const div = document.createElement("div");
       div.className = "slot-item" + (idx === activeSlotIdx ? " active" : "");
-      div.innerHTML = `<div class="slot-thumb">${slot.useOriginalPng ? `<img src="${HERO_URL}" />` : `🐱`}</div><div class="slot-label">${slot.name}</div>`;
+      div.innerHTML = `<div class="slot-thumb">${slot.use17Layers && compositeMimiDataUrl ? `<img src="${compositeMimiDataUrl}" />` : `🐱`}</div><div class="slot-label">${slot.name}</div>`;
       div.onclick = () => { activeSlotIdx = idx; syncColorPickers(); renderSlots(); renderGrid(); renderCharacter(); };
       list.appendChild(div);
     });
@@ -367,9 +409,9 @@
     const cfg = categoryConfig[currentCat], startIdx = (currentPage - 1) * 20, s = slots[activeSlotIdx];
     for (let i = 0; i < 20; i++) {
       const itemId = startIdx + i, cell = document.createElement("div");
-      cell.className = "part-cell" + (!s.useOriginalPng && s[cfg.key] === itemId ? " selected" : "");
+      cell.className = "part-cell" + (!s.use17Layers && s[cfg.key] === itemId ? " selected" : "");
       if (itemId > 0) cell.innerHTML = `<img src="${svgToDataUrl(buildPartSVG(currentCat, itemId, s, true))}" />`;
-      cell.onclick = () => { s.useOriginalPng = false; s[cfg.key] = itemId; renderSlots(); renderGrid(); renderCharacter(); };
+      cell.onclick = () => { s.use17Layers = false; s[cfg.key] = itemId; renderSlots(); renderGrid(); renderCharacter(); };
       grid.appendChild(cell);
     }
   }
@@ -381,16 +423,18 @@
     link.click();
   }
 
+  // Сохранение в PSD со всеми 17 твоими слоями из ibisPaint X!
   async function exportPSD() {
     if (!window.agPsd) { alert("Библиотека PSD загружается, нажми через 2 сек!"); return; }
     const s = slots[activeSlotIdx], children = [];
-    if (s.useOriginalPng) {
-      const hero = await loadImage(HERO_URL);
-      if (hero) {
-        const c = document.createElement("canvas"); c.width = 1000; c.height = 1000;
-        c.getContext("2d").drawImage(hero, 0, 0, 1000, 1000);
-        children.push({ name: "Мимика", canvas: c });
-      }
+
+    if (s.use17Layers && uploadedLayers.length > 0) {
+      uploadedLayers.forEach((layer, idx) => {
+        const c = document.createElement("canvas");
+        c.width = 1000; c.height = 1000;
+        c.getContext("2d").drawImage(layer.img, 0, 0, 1000, 1000);
+        children.push({ name: `Слой ${idx + 1}`, canvas: c });
+      });
     } else {
       const layers = [
         { title: "1. Back Hair", cat: "Back Hair", id: s.backHair }, { title: "2. Ponytail", cat: "Ponytail", id: s.ponytail },
@@ -415,7 +459,9 @@
     link.click();
   }
 
-  syncColorPickers(); renderSlots(); renderCharacter();
+  syncColorPickers();
+  renderSlots();
+  loadAll17LayersFromGitHub();
 </script>
 </body>
 </html>
